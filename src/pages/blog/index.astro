@@ -1,0 +1,39 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<Base title="Blog — Precono" description="Announcements and release notes from the Precono project.">
+  <section class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Blog</p>
+      <h1>News &amp; releases</h1>
+      <p class="lede">Announcements and engineering notes from the Precono project.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="post-list">
+        {posts.map((post) => (
+          <a class="post-card" href={`/blog/${post.id}/`}>
+            <span class="post-date">{fmt(post.data.date)}</span>
+            <h2>{post.data.title}</h2>
+            <p>{post.data.description}</p>
+          </a>
+        ))}
+      </div>
+
+      <p class="post-meta" style="margin-top: 2rem;">
+        Feeds:
+        <a href="/rss.xml">RSS</a> ·
+        <a href="/news-data/newsml.xml">NewsML-G2</a>
+      </p>
+    </div>
+  </section>
+</Base>
