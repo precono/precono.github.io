@@ -1,0 +1,6 @@
+id: precono
+siteId: precono-org
+name: Precono
+base: https://www.precono.org
+contentDir: src/content/blog
+outDir: dist/news-data

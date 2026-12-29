@@ -1,0 +1,16 @@
+# Lychee link-checker configuration.
+# Scans the built site (dist/) so every link users can reach is checked.
+
+cache = true
+max_cache_age = "1d"
+
+include = ["dist/**/*.html"]
+
+exclude = [
+  # The site's own origin is checked as local files; fetching canonicals of
+  # not-yet-published pages from production would always fail.
+  '^https://www\.precono\.org',
+  # /docs/ is served by the precono/docs GitHub Pages project site — it is
+  # not part of this repo's build output.
+  'dist/docs/?$',
+]

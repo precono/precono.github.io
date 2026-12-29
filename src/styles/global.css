@@ -157,6 +157,22 @@ pre .n { color: var(--code-num); }
 
 .header-actions { display: flex; align-items: center; gap: 0.75rem; }
 
+.nav-toggle {
+  display: none;
+  align-items: center;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+.nav-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
 .theme-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; border: 1px solid var(--rule-strong); border-radius: 999px;
@@ -377,6 +393,7 @@ table.data td code { white-space: nowrap; }
 .footer-inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 0.85fr); gap: clamp(1.5rem, 4vw, 3rem); padding-bottom: 2.2rem; }
 .footer-brand { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; letter-spacing: -0.015em; }
 .footer-tag { color: var(--ink-soft); font-size: 0.92rem; margin-top: 0.35rem; max-width: 30ch; }
+.footer-attrib { margin-top: 0.7rem; font-size: 0.86rem; color: var(--ink-soft); }
 .footer-heading { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.55rem; }
 .footer-col { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
 .footer-col a { color: var(--ink-soft); text-decoration: none; }
@@ -396,8 +413,11 @@ table.data td code { white-space: nowrap; }
 }
 
 @media (max-width: 760px) {
-  .site-nav { margin-left: 0; width: 100%; order: 3; }
-  .header-actions { margin-left: auto; }
+  .nav-toggle { display: inline-flex; margin-left: auto; }
+  .site-nav { display: none; margin-left: 0; width: 100%; order: 3; flex-direction: column; align-items: flex-start; gap: 0.4rem; padding-block: 0.5rem 0.9rem; }
+  .site-nav[data-open="true"] { display: flex; }
+  .site-nav .nav-dropdown-panel { position: static; box-shadow: none; }
+  .header-actions { margin-left: 0; }
 }
 
 @media (max-width: 680px) {
