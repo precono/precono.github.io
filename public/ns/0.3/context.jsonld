@@ -1,0 +1,35 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@vocab": "https://precono.org/ns/0.3#",
+    "precono": "https://precono.org/ns/0.3#",
+    "schema_version": {
+      "@id": "precono:schema_version",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "severity": {
+      "@id": "precono:severity",
+      "@type": "@vocab"
+    },
+    "level": {
+      "@id": "precono:level",
+      "@type": "@vocab"
+    },
+    "status": {
+      "@id": "precono:status",
+      "@type": "@vocab"
+    },
+    "classification": {
+      "@id": "precono:classification",
+      "@type": "@vocab"
+    },
+    "applicability": {
+      "@id": "precono:applicability",
+      "@type": "@vocab"
+    },
+    "timestamp": {
+      "@id": "precono:timestamp",
+      "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
+    }
+  }
+}

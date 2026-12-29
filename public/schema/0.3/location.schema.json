@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://precono.org/schema/0.3/location.schema.json",
+  "title": "Precono Location",
+  "description": "An abstract, platform-neutral locator for a diagnostic or event. Any subset of the generic locating facets may be present, at least one (minProperties: 1): artifact, range, pointer/pointer_scheme, symbol and context. Unknown (profile-declared) extension attributes are preserved and keyed as '<profile>.<attribute>' (e.g. 'metanorma.element_id').",
+  "type": "object",
+  "minProperties": 1,
+  "additionalProperties": true,
+  "properties": {
+    "artifact": {
+      "type": "string",
+      "format": "uri-reference",
+      "description": "RFC 3986 URI reference identifying the unit being analyzed, e.g. file:///C:/work/doc.adoc, file:///home/user/doc.adoc, https://example.org/doc.html, urn:uuid:..., or a relative reference such as sources/doc.adoc. A URI, never a bare OS path."
+    },
+    "range": {
+      "type": "object",
+      "description": "Half-open range between two positions in the artifact's text: start is inclusive, end is exclusive.",
+      "required": ["start", "end"],
+      "additionalProperties": true,
+      "properties": {
+        "start": { "$ref": "#/$defs/position" },
+        "end": { "$ref": "#/$defs/position" }
+      }
+    },
+    "pointer": {
+      "type": "string",
+      "description": "Structural pointer or selector within the artifact, interpreted according to pointer_scheme, e.g. /glossary/title (json-pointer) or clause-5 (element-id)."
+    },
+    "pointer_scheme": {
+      "type": "string",
+      "description": "Name of the scheme that gives pointer its meaning. Recommended values: json-pointer, jsonpath, xpath, css-selector, element-id, symbol, uri-fragment; open for profile schemes."
+    },
+    "symbol": {
+      "type": "string",
+      "description": "Symbolic name the message applies to: a function, rule, type or concept."
+    },
+    "context": {
+      "type": "string",
+      "description": "Optional text snippet around the location."
+    },
+    "@context": {
+      "type": ["string", "object", "array"],
+      "description": "JSON-LD context: a URI reference, an inline context object, or an array of contexts (e.g. https://precono.org/ns/0.3/context.jsonld). Accepted as a JSON-LD keyword."
+    },
+    "@type": {
+      "type": ["string", "array"],
+      "description": "JSON-LD type of this object, e.g. precono:Location (expanding to https://precono.org/ns/0.3#Location). Accepted as a JSON-LD keyword."
+    },
+    "@id": {
+      "type": "string",
+      "description": "JSON-LD node identifier (an IRI). Accepted as a JSON-LD keyword."
+    }
+  },
+  "$defs": {
+    "position": {
+      "type": "object",
+      "description": "A point in the artifact's text. At least one coordinate must be present. offset is a 0-based Unicode scalar-value offset; line and column are 1-based and counted in Unicode scalar values; the newline is LF (CRLF and CR are normalised to LF).",
+      "minProperties": 1,
+      "additionalProperties": true,
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based offset from the start of the artifact's text, in Unicode scalar values (not UTF-16 code units, not UTF-8 bytes)."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based line number; newline is LF (CRLF and CR normalised to LF)."
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based column number, counted in Unicode scalar values from the start of the line."
+        }
+      }
+    }
+  }
+}

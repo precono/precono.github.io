@@ -1,0 +1,119 @@
+{
+  "profile": "metanorma",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "metanorma",
+  "description": "Metanorma document compilation and validation.",
+  "code_prefixes": [
+    "METANORMA_",
+    "STANDOC_",
+    "ISODOC_",
+    "ISO_",
+    "GB_",
+    "IEC_",
+    "IEEE_",
+    "JIS_",
+    "BSI_",
+    "ITU_",
+    "UN_",
+    "OIML_",
+    "NIST_",
+    "RIBOSE_",
+    "GENERIC_",
+    "MODSPEC_",
+    "RELATON_",
+    "RNG_",
+    "MKO_",
+    "JSON_"
+  ],
+  "extensions": {
+    "metanorma.stage": {
+      "type": "string",
+      "description": "Processing stage the diagnostic belongs to.",
+      "applies_to": [
+        "Diagnostic"
+      ]
+    },
+    "metanorma.rule_id": {
+      "type": "string",
+      "description": "Original Metanorma diagnostic rule id.",
+      "applies_to": [
+        "Diagnostic"
+      ]
+    },
+    "metanorma.policy": {
+      "type": "string",
+      "description": "Resolved diagnostic policy.",
+      "applies_to": [
+        "Diagnostic"
+      ]
+    },
+    "metanorma.message_ref": {
+      "type": "string",
+      "description": "Legacy message-table reference of the rule.",
+      "applies_to": [
+        "Diagnostic"
+      ]
+    },
+    "metanorma.channel": {
+      "type": "string",
+      "description": "Rule channel the diagnostic belongs to.",
+      "applies_to": [
+        "Diagnostic"
+      ]
+    },
+    "metanorma.phase": {
+      "type": "string",
+      "description": "Compile phase name.",
+      "applies_to": [
+        "LogEvent"
+      ]
+    },
+    "metanorma.duration_ms": {
+      "type": "number",
+      "description": "Phase duration in milliseconds.",
+      "applies_to": [
+        "LogEvent"
+      ]
+    },
+    "metanorma.completed": {
+      "type": "boolean",
+      "description": "Whether the phase completed without raising.",
+      "applies_to": [
+        "LogEvent"
+      ]
+    },
+    "metanorma.source": {
+      "type": "string",
+      "description": "Source document name.",
+      "applies_to": [
+        "LogEvent"
+      ]
+    }
+  },
+  "context": {
+    "metanorma.stage": "https://precono.org/ns/metanorma#stage",
+    "metanorma.rule_id": "https://precono.org/ns/metanorma#rule_id",
+    "metanorma.policy": "https://precono.org/ns/metanorma#policy",
+    "metanorma.message_ref": "https://precono.org/ns/metanorma#message_ref",
+    "metanorma.channel": "https://precono.org/ns/metanorma#channel",
+    "metanorma.phase": "https://precono.org/ns/metanorma#phase",
+    "metanorma.duration_ms": "https://precono.org/ns/metanorma#duration_ms",
+    "metanorma.completed": "https://precono.org/ns/metanorma#completed",
+    "metanorma.source": "https://precono.org/ns/metanorma#source"
+  },
+  "channels": [
+    {
+      "name": "metanorma.compile",
+      "level": "info",
+      "source": "metanorma",
+      "description": "Document compile pipeline progress and phase timings."
+    },
+    {
+      "name": "metanorma.validate",
+      "level": "info",
+      "source": "metanorma",
+      "description": "Document validation progress and reporting."
+    }
+  ]
+}

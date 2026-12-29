@@ -1,0 +1,79 @@
+{
+  "profile": "acme",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "acme",
+  "description": "Acme — a sample library profile: record parsing, fetching and validation.",
+  "code_prefixes": [
+    "ACME_"
+  ],
+  "codes": {
+    "ACME_PARSE_ERROR": {
+      "source": "acme",
+      "default_severity": "error",
+      "summary": "Acme could not parse the input record.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_FETCH_ERROR": {
+      "source": "acme",
+      "default_severity": "error",
+      "summary": "Acme could not fetch a record from a data source.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_SCHEMA_INVALID": {
+      "source": "acme",
+      "default_severity": "error",
+      "summary": "A record does not conform to its schema.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_ITEM_NOT_FOUND": {
+      "source": "acme",
+      "default_severity": "warning",
+      "summary": "The requested record could not be found.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_DUPLICATE_ITEM": {
+      "source": "acme",
+      "default_severity": "warning",
+      "summary": "More than one record matches the same identifier.",
+      "doc_url": "https://www.precono.org/docs/"
+    }
+  },
+  "extensions": {
+    "acme.record_id": {
+      "type": "string",
+      "description": "Identifier of the record being processed.",
+      "applies_to": [
+        "Diagnostic",
+        "LogEvent"
+      ]
+    },
+    "acme.model": {
+      "type": "string",
+      "description": "Model class name, e.g. \"Acme::Record\".",
+      "applies_to": [
+        "Diagnostic"
+      ]
+    }
+  },
+  "channels": [
+    {
+      "name": "acme.parse",
+      "level": "info",
+      "source": "acme",
+      "description": "Parsing of records."
+    },
+    {
+      "name": "acme.fetch",
+      "level": "info",
+      "source": "acme",
+      "description": "Fetching of records from data sources."
+    },
+    {
+      "name": "acme.cache",
+      "level": "debug",
+      "source": "acme",
+      "description": "Cache lookups and refreshes."
+    }
+  ]
+}

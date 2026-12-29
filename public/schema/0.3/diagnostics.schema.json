@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://precono.org/schema/0.3/diagnostics.schema.json",
+  "title": "Precono Diagnostics",
+  "description": "A collection of Diagnostic messages exchanged as one payload.",
+  "type": "object",
+  "required": [
+    "diagnostics"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "default": "0.3.0",
+      "description": "SemVer of the Precono schema this payload conforms to."
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "diagnostic.schema.json"
+      },
+      "description": "The diagnostics in this payload."
+    },
+    "provenance": {
+      "$ref": "provenance.schema.json",
+      "description": "Provenance of this diagnostic set: producer tool, schema version and input digest."
+    },
+    "unmapped": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Unknown fields preserved verbatim from a newer emitter. Runtimes merge parsed unknown top-level fields into this map and write its entries back as top-level fields on serialization."
+    },
+    "@context": {
+      "type": [
+        "string",
+        "object",
+        "array"
+      ],
+      "description": "JSON-LD context: a URI reference, an inline context object, or an array of contexts (e.g. https://precono.org/ns/0.3/context.jsonld). Accepted as a JSON-LD keyword."
+    },
+    "@type": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "description": "JSON-LD type of this object, e.g. precono:Diagnostics (expanding to https://precono.org/ns/0.3#Diagnostics). Accepted as a JSON-LD keyword."
+    },
+    "@id": {
+      "type": "string",
+      "description": "JSON-LD node identifier (an IRI). Accepted as a JSON-LD keyword."
+    }
+  }
+}

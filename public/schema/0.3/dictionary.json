@@ -1,0 +1,319 @@
+{
+  "$id": "https://precono.org/schema/0.3/dictionary.json",
+  "schema_version": "0.3.0",
+  "description": "Shared diagnostic-code dictionary. Each code is namespaced by the library that owns it; every profile's codes are views of this dictionary.",
+  "codes": {
+    "EXAMPLE_NOTICE": {
+      "source": "example",
+      "default_severity": "info",
+      "summary": "A generic informational diagnostic emitted by the example library.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "EXAMPLE_INPUT_INVALID": {
+      "source": "example",
+      "default_severity": "error",
+      "summary": "The example library rejected its input.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_PARSE_ERROR": {
+      "source": "acme",
+      "default_severity": "error",
+      "summary": "Acme could not parse the input record.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_FETCH_ERROR": {
+      "source": "acme",
+      "default_severity": "error",
+      "summary": "Acme could not fetch a record from a data source.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_SCHEMA_INVALID": {
+      "source": "acme",
+      "default_severity": "error",
+      "summary": "A record does not conform to its schema.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_ITEM_NOT_FOUND": {
+      "source": "acme",
+      "default_severity": "warning",
+      "summary": "The requested record could not be found.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "ACME_DUPLICATE_ITEM": {
+      "source": "acme",
+      "default_severity": "warning",
+      "summary": "More than one record matches the same identifier.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOBEX_DOCUMENT_NOT_FOUND": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The requested document source file does not exist.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOBEX_COMPILE_ERROR": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document failed to compile.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOBEX_UNSUPPORTED_PROFILE": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The requested document profile is not installed or not recognized.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOBEX_DEPRECATED_OPTION": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A configuration option is deprecated.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "DOC_MISSING_TITLE": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document is missing its title.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "DOC_XREF_UNRESOLVED": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A cross-reference target could not be resolved.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "DOC_INVALID_DATE": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A date value does not conform to the required date format.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "VALIDATE_XREF_UNRESOLVED": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "The structure validator found an unresolved cross-reference.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "VALIDATE_BIBDATA_MISSING": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document has no bibliographic metadata block.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "VALIDATE_DUPLICATE_ANCHOR": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "An element identifier is used more than once.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "TEMPLATE_HEADER_INVALID": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document header block is missing or malformed.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "TEMPLATE_NORMATIVE_REF_MISSING": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A normative reference required by the template is missing.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "RELATON_PUBID": {
+      "source": "relaton",
+      "default_severity": "warning",
+      "summary": "A document identifier value could not be parsed as a Pubid identifier.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "RELATON_GB_ISOICS": {
+      "source": "relaton",
+      "default_severity": "warning",
+      "summary": "A GB CCS code has no entry in the ISO ICS list; its ICS description was not populated.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "PLURIMATH_DEPRECATION": {
+      "source": "plurimath",
+      "default_severity": "warning",
+      "summary": "A deprecated Plurimath feature or interface was used.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "PLURIMATH_SHAREABLE_METHOD_FALLBACK": {
+      "source": "plurimath",
+      "default_severity": "warning",
+      "summary": "A method's defining Proc could not be made Ractor-shareable; the method was defined for the main Ractor only.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "PLURIMATH_CLI_ERROR": {
+      "source": "plurimath",
+      "default_severity": "error",
+      "summary": "The Plurimath command line rejected the input or options.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_UNREACHABLE_INSTANCE": {
+      "source": "kaleidl",
+      "default_severity": "warning",
+      "summary": "A profile instance is not reachable from the label style.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_CONTEXT_WITHOUT_LABELLER": {
+      "source": "kaleidl",
+      "default_severity": "warning",
+      "summary": "A label context has no labeller.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_LABELLER_WITHOUT_TEMPLATE": {
+      "source": "kaleidl",
+      "default_severity": "warning",
+      "summary": "A labeller has no label template.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_DUPLICATE_LABELLER_ID": {
+      "source": "kaleidl",
+      "default_severity": "warning",
+      "summary": "More than one labeller shares the same model id.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_SEQUENCE_SHADOWS_BUILTIN": {
+      "source": "kaleidl",
+      "default_severity": "warning",
+      "summary": "A profile sequence shadows a built-in MN 112 sequence.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_NO_PROFILE_ATTRIBUTE": {
+      "source": "kaleidl",
+      "default_severity": "warning",
+      "summary": "The Asciidoctor document names no kaleidl-profile attribute; numbering is left to Asciidoctor.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_PROFILE_INVALID": {
+      "source": "kaleidl",
+      "default_severity": "error",
+      "summary": "A profile could not be loaded or validated.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "KALEIDL_CLI_ERROR": {
+      "source": "kaleidl",
+      "default_severity": "error",
+      "summary": "The kaleidl command line rejected the request.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOSSARIST_FILE_UNPARSEABLE": {
+      "source": "glossarist",
+      "default_severity": "warning",
+      "summary": "A concept file could not be parsed and was skipped while loading the dataset.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOSSARIST_DUPLICATE_GROUPED_FILE": {
+      "source": "glossarist",
+      "default_severity": "warning",
+      "summary": "A grouped concepts file duplicates split concept/ + localized_concept/ entries and was ignored.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOSSARIST_DEPRECATED_XREF": {
+      "source": "glossarist",
+      "default_severity": "warning",
+      "summary": "The legacy <<target>> cross-reference syntax was used instead of a {{...}} mention.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOSSARIST_DEPRECATED_CONSTANT": {
+      "source": "glossarist",
+      "default_severity": "warning",
+      "summary": "A deprecated Glossarist constant name was referenced.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOSSARIST_DEPRECATED_CLASS": {
+      "source": "glossarist",
+      "default_severity": "warning",
+      "summary": "A deprecated Glossarist class was instantiated.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOSSARIST_UNKNOWN_COMPILED_FORMAT": {
+      "source": "glossarist",
+      "default_severity": "warning",
+      "summary": "A requested compiled format is unknown and was skipped when packaging a .gcr archive.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOSSARIST_STS_NO_ISO_META": {
+      "source": "glossarist",
+      "default_severity": "warning",
+      "summary": "An STS document's front carries no iso-meta; source_ref is unavailable for its terms.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_DEPRECATION": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "A deprecated LutaML API or option was used.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_WARNING": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "A LutaML warning emitted through the library logger or a generic warning site.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_AMBIGUOUS_MAPPING": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "An attribute alias, attribute, or mapping rule is ambiguous; no value is bound.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_PARSE_WARNING": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "Part of an input stream could not be parsed and was skipped.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_NATIVE_FALLBACK": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "The native emission or key-value lane fell back to the Ruby/DOM lane.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_STORE_WARNING": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "A store or package transport operation reported a non-fatal error.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_SCHEMA_WARNING": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "An XSD schema assembly or validation warning.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "LUTAML_REGISTRATION_WARNING": {
+      "source": "lutaml",
+      "default_severity": "warning",
+      "summary": "A format or type registration was repeated or overwritten.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "MOXML_ADAPTER_DEPRECATED": {
+      "source": "moxml",
+      "default_severity": "warning",
+      "summary": "A deprecated adapter was selected; guidance points at the governed adapter matrix.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "MOXML_ADAPTER_FALLBACK": {
+      "source": "moxml",
+      "default_severity": "warning",
+      "summary": "The preferred leptris adapter is installed but unusable, so another adapter handles the operation.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "MOXML_ENTITY_LOAD_NOOP": {
+      "source": "moxml",
+      "default_severity": "warning",
+      "summary": "EntityRegistry#load_html5/load_mathml/load_iso/load_all is a no-op because every entity set loads during initialize.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "PUBID_VOLUME_MISMATCH": {
+      "source": "pubid",
+      "default_severity": "warning",
+      "summary": "The OIML Bulletin citation volume (roman numeral) disagrees with the volume implied by the article_id year.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "PUBID_EXPORT_WARNING": {
+      "source": "pubid",
+      "default_severity": "warning",
+      "summary": "A flavor failed to export and was skipped.",
+      "doc_url": "https://www.precono.org/docs/"
+    }
+  }
+}

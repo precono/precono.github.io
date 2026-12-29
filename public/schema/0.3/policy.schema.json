@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://precono.org/schema/0.3/policy.schema.json",
+  "title": "Precono Policy",
+  "description": "A portable, model-aware policy document: filter levels, routing to sinks, CI severity escalation, expiring suppressions, deterministic sampling and a per-run budget.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "default": "0.3.0",
+      "description": "SemVer of the Precono schema this policy conforms to."
+    },
+    "filter": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Comma-separated selector=level filter rules, e.g. relaton.*=warn,metanorma.compile=debug."
+    },
+    "routing": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Comma-separated selector=>sink routing rules, e.g. metanorma.validate=>sarif://,*=otlp://."
+    },
+    "escalations": {
+      "type": "array",
+      "description": "Severity escalations in strict runs (e.g. promote warnings to errors in CI).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "selector",
+          "severity"
+        ],
+        "properties": {
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Selector the escalation applies to."
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info",
+              "hint"
+            ],
+            "description": "Severity to escalate to."
+          }
+        }
+      }
+    },
+    "suppressions": {
+      "type": "array",
+      "description": "Suppression rules carrying an owner and an expiry.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "selector",
+          "owner",
+          "expires"
+        ],
+        "properties": {
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Selector the suppression applies to."
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who owns the suppression."
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339 timestamp when the suppression expires."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the suppression exists."
+          }
+        }
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate"
+      ],
+      "description": "Deterministic sampling of emitted messages.",
+      "properties": {
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction of messages to sample, in [0, 1]."
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max"
+      ],
+      "description": "Maximum number of messages emitted per run.",
+      "properties": {
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum emitted message count."
+        }
+      }
+    }
+  }
+}

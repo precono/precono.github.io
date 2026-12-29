@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://precono.org/schema/0.3/profile.schema.json",
+  "title": "Precono profile fragment",
+  "description": "Metaschema for a per-library profile fragment: the library's source value, diagnostic-code dictionary entries, namespaced extension declarations, declared channels, and its JSON-LD context fragment.",
+  "type": "object",
+  "required": [
+    "profile",
+    "source",
+    "schema_version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Profile name (same namespace as the source value)."
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "SemVer of this profile fragment. Defaults to 0.3.0."
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "SemVer of the Precono schema this profile targets."
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Source value carried in Diagnostic.source and Channel.source for this library."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of the profile."
+    },
+    "code_prefixes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*_$"
+      },
+      "description": "Diagnostic-code namespace prefixes owned by this profile. The implicit default is SOURCE.upcase followed by '_'."
+    },
+    "codes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "source",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "default_severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info",
+              "hint"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "doc_url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "deprecated": {
+            "type": "boolean",
+            "description": "Marks the code as deprecated; keep emitting and accepting it for at least one minor cycle."
+          },
+          "replacement": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "description": "Code to use instead of this deprecated code."
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "description": "Former codes accepted as aliases of this code."
+          }
+        }
+      },
+      "description": "Diagnostic-code dictionary entries owned by this profile."
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "string",
+              "integer",
+              "number",
+              "boolean",
+              "object",
+              "array"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "applies_to": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "Diagnostic",
+                "LogEvent",
+                "Channel",
+                "Location"
+              ]
+            }
+          },
+          "classification": {
+            "enum": [
+              "public",
+              "internal",
+              "private",
+              "secret"
+            ],
+            "description": "Data classification label of values of this extension attribute."
+          }
+        }
+      },
+      "description": "Extension attributes carried in Diagnostic.metadata, LogEvent attributes, and unknown fields of a Location, keyed as '<profile>.<attribute>'."
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "level",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "level": {
+            "enum": [
+              "trace",
+              "debug",
+              "info",
+              "warn",
+              "error",
+              "fatal"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "classification": {
+            "enum": [
+              "public",
+              "internal",
+              "private",
+              "secret"
+            ],
+            "description": "Data classification label of the channel."
+          }
+        }
+      },
+      "description": "Channels declared by this profile."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "JSON-LD context fragment contributed by this profile for its namespaced extension attributes (a JSON-LD local context map, e.g. {\"acme.record_id\": \"https://example.org/ns/acme#record_id\"}). It is merged into a message @context alongside https://precono.org/ns/0.3/context.jsonld."
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "keyid",
+        "value"
+      ],
+      "description": "Detached signature over the SHA-256 digest of the RFC 8785 canonical JSON of this profile with the signature member removed (see profiles/README.md).",
+      "properties": {
+        "algorithm": {
+          "enum": [
+            "ed25519"
+          ],
+          "description": "Signature algorithm."
+        },
+        "keyid": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Key identifier of the signing key."
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Base64-encoded signature bytes."
+        }
+      }
+    }
+  }
+}

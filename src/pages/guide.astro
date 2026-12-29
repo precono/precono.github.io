@@ -176,6 +176,31 @@ diagnostic.to_json</code></pre>
           </p>
         </section>
 
+        <section class="guide-section" id="schema">
+          <h2>Schema and vocabulary</h2>
+          <p>
+            The 0.3.0 schema and vocabulary are served at their canonical URLs.
+            The <a href="/schema/">schema reference</a> lists every message
+            target, shared enum, dictionary code and profile, generated from the
+            published JSON files. The schema documents themselves are under
+            <code>/schema/0.3/</code>:
+          </p>
+          <ul>
+            <li><a href="/schema/0.3/diagnostic.schema.json"><code>diagnostic.schema.json</code></a>, <a href="/schema/0.3/location.schema.json"><code>location.schema.json</code></a>, <a href="/schema/0.3/diagnostics.schema.json"><code>diagnostics.schema.json</code></a>, <a href="/schema/0.3/provenance.schema.json"><code>provenance.schema.json</code></a></li>
+            <li><a href="/schema/0.3/channel.schema.json"><code>channel.schema.json</code></a>, <a href="/schema/0.3/log_event.schema.json"><code>log_event.schema.json</code></a>, <a href="/schema/0.3/stream_envelope.schema.json"><code>stream_envelope.schema.json</code></a></li>
+            <li><a href="/schema/0.3/policy.schema.json"><code>policy.schema.json</code></a>, <a href="/schema/0.3/profile.schema.json"><code>profile.schema.json</code></a>, <a href="/schema/0.3/dictionary.schema.json"><code>dictionary.schema.json</code></a></li>
+            <li><a href="/schema/0.3/enums.json"><code>enums.json</code></a>, <a href="/schema/0.3/dictionary.json"><code>dictionary.json</code></a>, and profile fragments under <a href="/schema/0.3/profiles/acme.json"><code>/schema/0.3/profiles/</code></a></li>
+          </ul>
+          <p>
+            JSON-LD context and RDF vocabulary for the
+            <code>https://precono.org/ns/0.3#</code> namespace:
+            <a href="/ns/0.3/context.jsonld"><code>context.jsonld</code></a>,
+            <a href="/ns/0.3/ontology.jsonld"><code>ontology.jsonld</code></a>,
+            <a href="/ns/0.3/ontology.ttl"><code>ontology.ttl</code></a>, listed at
+            <a href="/ns/0.3/"><code>/ns/0.3/</code></a>.
+          </p>
+        </section>
+
         <section class="guide-section" id="profiles">
           <h2>Profiles &amp; registry</h2>
           <p>
@@ -244,6 +269,7 @@ diagnostic.to_json</code></pre>
           <h2>Resources</h2>
           <ul>
             <li><a href="/docs/">Specification (PS 0001)</a> — compiled from AsciiDoc.</li>
+            <li><a href="/schema/">Schema reference</a> — generated from the published 0.3.0 schema files.</li>
             <li><a href="https://github.com/precono/precono-schema">precono-schema</a> — JSON Schema, enums, dictionary, profiles.</li>
             <li><a href="https://github.com/precono/precono-testsuite">precono-testsuite</a> — shared conformance vectors.</li>
             <li><a href="https://github.com/precono/precono-rs">precono-rs</a>, <a href="https://github.com/precono/precono-ruby">precono-ruby</a>, <a href="https://github.com/precono/precono-python">precono-python</a>, <a href="https://github.com/precono/precono-ts">precono-ts</a> — runtimes.</li>
@@ -260,6 +286,7 @@ diagnostic.to_json</code></pre>
           <li><a href="#validation">Validation</a></li>
           <li><a href="#defaults">Defaults &amp; unknown fields</a></li>
           <li><a href="#vocabulary">Vocabulary</a></li>
+          <li><a href="#schema">Schema and vocabulary</a></li>
           <li><a href="#profiles">Profiles &amp; registry</a></li>
           <li><a href="#versioning">Versioning</a></li>
           <li><a href="#ractor">Ractor safety</a></li>

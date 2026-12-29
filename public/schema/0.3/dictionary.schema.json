@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://precono.org/schema/0.3/dictionary.schema.json",
+  "title": "Precono shared dictionary",
+  "description": "Metaschema for the shared diagnostic-code dictionary: every code namespaced to the library that owns it.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "codes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "codes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "source",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Library that owns the code."
+          },
+          "default_severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info",
+              "hint"
+            ],
+            "description": "Advisory default severity for this code."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One-line description of the code."
+          },
+          "doc_url": {
+            "type": "string",
+            "pattern": "^https?://",
+            "description": "Optional link to the library's documentation for this code."
+          },
+          "deprecated": {
+            "type": "boolean",
+            "description": "Marks the code as deprecated."
+          },
+          "replacement": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "description": "Code to use instead of this deprecated code."
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "description": "Former codes accepted as aliases of this code."
+          }
+        }
+      }
+    }
+  }
+}
