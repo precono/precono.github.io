@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Precono — diagnostics and logging channels for the Metanorma stack</title>
-  <meta name="description" content="Precono is the shared core data model for harmonized diagnostics and logging channels across the Metanorma stack: one schema, one dictionary, per-library profiles, and frozen Ractor-safe runtimes.">
+  <title>Precono — one herald for every message</title>
+  <meta name="description" content="Precono is the shared core data model for harmonized diagnostics and logging channels in multi-library toolchains: one schema, per-library profiles, and frozen Ractor-safe runtimes.">
   <meta property="og:title" content="Precono">
-  <meta property="og:description" content="The shared core data model for harmonized diagnostics and logging channels across the Metanorma stack.">
+  <meta property="og:description" content="The shared core data model for harmonized diagnostics and logging channels in multi-library toolchains.">
   <meta property="og:url" content="https://www.precono.org/">
   <meta property="og:type" content="website">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
   <script>
     (function () {
       try {
@@ -27,7 +27,7 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="Precono home">
+      <a class="brand" href="/" aria-label="Precono home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="30" height="30">
             <circle cx="20" cy="44" r="5" fill="currentColor"/>
@@ -39,16 +39,27 @@
         <span class="brand-name">Precono</span>
       </a>
 
-      <nav class="site-nav" aria-label="Sections">
-        <a href="#messages">Messages</a>
-        <a href="#pipeline">Pipeline</a>
-        <a href="#objects">Objects</a>
-        <a href="#runtimes">Runtimes</a>
-        <a href="#principles">Principles</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/guide/#introduction">Introduction</a>
+        <details class="nav-dropdown">
+          <summary>Software</summary>
+          <div class="nav-dropdown-panel">
+            <a href="https://github.com/precono/precono-schema">precono-schema <span>single source of truth</span></a>
+            <a href="https://github.com/precono/precono-testsuite">precono-testsuite <span>conformance vectors</span></a>
+            <a href="https://github.com/precono/precono-rs">precono-rs <span>Rust engine</span></a>
+            <a href="https://github.com/precono/precono-ruby">precono-ruby <span>Ruby runtime</span></a>
+            <a href="https://github.com/precono/precono-python">precono-python <span>Python runtime</span></a>
+            <a href="https://github.com/precono/precono-ts">precono-ts <span>TypeScript runtime</span></a>
+          </div>
+        </details>
+        <a href="/guide/">Documentation</a>
+        <a href="/docs/">Specifications</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+        <a href="https://github.com/precono" target="_blank" rel="noopener">GitHub</a>
       </nav>
 
       <div class="header-actions">
-        <a class="ghost-link" href="https://github.com/precono">GitHub</a>
         <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle colour theme">
           <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -63,21 +74,25 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
+    <section class="hero">
       <div class="wrap hero-inner">
-        <div class="hero-copy">
+        <div>
           <p class="eyebrow">Latin <em>praeco</em> — herald, crier</p>
           <h1>One herald<br>for every<br>message.</h1>
           <p class="lede">
-            <strong>Precono</strong> is the shared core data model for
-            harmonized <em>diagnostics</em> and <em>logging channels</em>
-            across the Metanorma stack — one neutral contract, one schema,
-            many runtimes.
+            <strong>Precono</strong> is the shared core data model for harmonized
+            <em>diagnostics</em> and <em>logging channels</em> in multi-library
+            toolchains — one neutral contract, one schema, many runtimes.
           </p>
           <div class="hero-actions">
-            <a class="button button-primary" href="https://github.com/precono/docs">Read the specification</a>
-            <a class="button button-quiet" href="https://github.com/precono/precono-schema">Browse the schema</a>
+            <a class="button button-primary" href="/guide/">Get started</a>
+            <a class="button button-quiet" href="/docs/">Read the specification</a>
           </div>
+          <p class="announcement">
+            <strong>Precono 0.1.0 is out.</strong>
+            Schema, conformance testsuite and four runtimes.
+            <a href="/blog/">Read the announcement</a>
+          </p>
           <p class="hero-meta">
             <span>Schema <code>0.1.0</code></span>
             <span>MIT licensed</span>
@@ -89,15 +104,15 @@
           <div class="card-chrome"><span></span><span></span><span></span><em>diagnostic.json</em></div>
 <pre><code>{
   <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
-  <span class="k">"code"</span>: <span class="s">"STANDOC_XREF_UNRESOLVED"</span>,
+  <span class="k">"code"</span>: <span class="s">"VALIDATE_XREF_UNRESOLVED"</span>,
   <span class="k">"severity"</span>: <span class="s">"warning"</span>,
   <span class="k">"message"</span>: <span class="s">"Unresolved cross-reference to '#clause-5'."</span>,
-  <span class="k">"source"</span>: <span class="s">"metanorma"</span>,
+  <span class="k">"source"</span>: <span class="s">"globex"</span>,
   <span class="k">"location"</span>: {
-    <span class="k">"document"</span>: <span class="s">"sources/iso-12345.adoc"</span>,
+    <span class="k">"document"</span>: <span class="s">"sources/doc-12345.adoc"</span>,
     <span class="k">"line"</span>: <span class="n">42</span>, <span class="k">"column"</span>: <span class="n">3</span>
   },
-  <span class="k">"metadata"</span>: { <span class="k">"metanorma.document_type"</span>: <span class="s">"article"</span> }
+  <span class="k">"metadata"</span>: { <span class="k">"globex.document_type"</span>: <span class="s">"article"</span> }
 }</code></pre>
         </aside>
       </div>
@@ -114,7 +129,7 @@
           channels. One contract covers both.
         </p>
 
-        <div class="two-col">
+        <div class="card-grid">
           <article class="panel">
             <header class="panel-head">
               <span class="tag">Diagnostic</span>
@@ -122,10 +137,10 @@
             </header>
 <pre><code>{
   <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
-  <span class="k">"code"</span>: <span class="s">"RELATON_PARSE_ERROR"</span>,
+  <span class="k">"code"</span>: <span class="s">"ACME_PARSE_ERROR"</span>,
   <span class="k">"severity"</span>: <span class="s">"error"</span>,
   <span class="k">"message"</span>: <span class="s">"Unexpected token at line 1"</span>,
-  <span class="k">"source"</span>: <span class="s">"relaton"</span>,
+  <span class="k">"source"</span>: <span class="s">"acme"</span>,
   <span class="k">"correlation_id"</span>: <span class="s">"8d5f1c0e"</span>,
   <span class="k">"unmapped"</span>: { <span class="k">"future_field"</span>: <span class="n">1</span> }
 }</code></pre>
@@ -144,7 +159,7 @@
 <pre><code>{
   <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
   <span class="k">"timestamp"</span>: <span class="s">"2026-12-29T02:00:00Z"</span>,
-  <span class="k">"channel"</span>: <span class="s">"metanorma.compile"</span>,
+  <span class="k">"channel"</span>: <span class="s">"globex.compile"</span>,
   <span class="k">"level"</span>: <span class="s">"info"</span>,
   <span class="k">"message"</span>: <span class="s">"Compiled document"</span>,
   <span class="k">"attributes"</span>: { <span class="k">"duration_ms"</span>: <span class="n">1200</span> }
@@ -173,15 +188,15 @@
           <div class="callout">
             <h3>Shared vocabulary</h3>
             <p>One enums file and one diagnostic-code dictionary namespaced per
-            library: <code>RELATON_</code>, <code>METANORMA_</code>,
-            <code>ISO_</code>, <code>STANDOC_</code>, <code>GB_</code>,
-            <code>KALEIDL_</code>, <code>PLURIMATH_</code>, and more.</p>
+            library: <code>ACME_</code>, <code>GLOBEX_</code>,
+            <code>DOC_</code>, <code>VALIDATE_</code>, <code>TEMPLATE_</code>,
+            <code>EXAMPLE_</code>, and yours.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="band band-alt" id="pipeline">
+    <section class="band band-alt" id="architecture">
       <div class="wrap">
         <p class="section-eyebrow"><span>02</span> Single source of truth</p>
         <h2>Libraries declare.<br>The host aggregates.</h2>
@@ -192,142 +207,92 @@
           hand-maintained.
         </p>
 
-        <ol class="pipeline" aria-label="Data flow">
-          <li class="pipe-step">
-            <span class="pipe-label">precono-schema</span>
+        <div class="card-grid-3">
+          <article class="project-card">
+            <span class="project-lang">precono-schema</span>
             <h3>One schema</h3>
             <p>JSON Schema, enums, dictionary, profile fragments and a
-            metaschema, validated by a stdlib script.</p>
-          </li>
-          <li class="pipe-step">
-            <span class="pipe-label">precono-testsuite</span>
+            metaschema, validated by a stdlib-only script.</p>
+            <span class="project-foot">draft 2020-12 · SemVer</span>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">precono-testsuite</span>
             <h3>One testsuite</h3>
             <p>Cross-runtime JSON vectors — valid, invalid, round-trip,
-            unmapped, enums, profiles — every runtime passes the same cases.</p>
-          </li>
-          <li class="pipe-step">
-            <span class="pipe-label">runtimes</span>
+            unmapped, enums, profiles. Every runtime passes the same cases.</p>
+            <span class="project-foot">137 cases · schema 0.1.0</span>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">runtimes</span>
             <h3>Many runtimes</h3>
             <p>Rust engine, Ruby gem, Python package, TypeScript package.
-            Stdlib-only. The same contract everywhere.</p>
-          </li>
-          <li class="pipe-step">
-            <span class="pipe-label">metanorma</span>
-            <h3>The host</h3>
-            <p>Queries provider APIs, merges profiles into a registry,
-            aggregates diagnostics and materialises per-Ractor loggers.</p>
-          </li>
-        </ol>
+            Stdlib-only, validated against the same schema.</p>
+            <span class="project-foot">rs · ruby · python · ts</span>
+          </article>
+        </div>
 
-        <div class="registry-note">
+        <div class="registry-note" style="margin-top: 2rem;">
           <div>
-            <h3>Relaton never depends on Metanorma.</h3>
+            <h3>Nothing depends on the host.</h3>
             <p>
-              Libraries depend only on <code>precono</code>. Declared channels
-              and providers are aggregated <em>by the host</em> — relaton,
-              kaleidl, glossarist, plurimath, moxml, lutaml, pubid and isodoc
-              each expose a read-only profile fragment, and Metanorma merges
-              them into one code dictionary, one channel list, one extension
-              registry.
+              Libraries depend only on <code>precono</code>. Each exposes a
+              read-only profile fragment — its source value, code prefixes,
+              dictionary entries, extension attributes and declared channels —
+              and the host merges the declared providers into one registry:
+              one code dictionary, one channel list, one extension registry.
+              A library never depends on the host or on another library.
             </p>
           </div>
           <div class="registry-diagram" aria-hidden="true">
             <div class="rd-row">
-              <span>relaton</span><span>kaleidl</span><span>plurimath</span><span>moxml</span><span>pubid</span>
+              <span>library a</span><span>library b</span><span>library c</span><span>library d</span>
             </div>
-            <div class="rd-arrow">↓ profiles</div>
+            <div class="rd-arrow">↓ profile fragments</div>
             <div class="rd-center">Registry</div>
             <div class="rd-arrow">↓ queried by</div>
-            <div class="rd-row"><span class="rd-host">metanorma (host)</span></div>
+            <div class="rd-row"><span class="rd-host">host</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="band" id="objects">
+    <section class="band" id="software">
       <div class="wrap">
-        <p class="section-eyebrow"><span>03</span> The core objects</p>
-        <h2>Five objects.<br>One contract.</h2>
-
-        <div class="object-grid">
-          <article class="object-card">
-            <header><span class="object-index">A</span><h3>Diagnostic</h3></header>
-            <p>A single error, warning, info or hint emitted as API data.</p>
-            <p class="field-list"><code>code</code> <code>severity</code> <code>message</code> <code>source</code> <code>status</code> <code>location</code> <code>notes</code> <code>related</code> <code>correlation_id</code> <code>metadata</code> <code>unmapped</code></p>
-          </article>
-          <article class="object-card">
-            <header><span class="object-index">B</span><h3>Location</h3></header>
-            <p>Where a diagnostic applies. At least one locating attribute must be present.</p>
-            <p class="field-list"><code>document</code> <code>element_id</code> <code>line</code> <code>column</code> <code>span { start, end }</code></p>
-          </article>
-          <article class="object-card">
-            <header><span class="object-index">C</span><h3>Channel</h3></header>
-            <p>A declared telemetry channel with a dot-namespaced name.</p>
-            <p class="field-list"><code>name</code> <code>level</code> <code>source</code> <code>description</code></p>
-          </article>
-          <article class="object-card">
-            <header><span class="object-index">D</span><h3>LogEvent</h3></header>
-            <p>A telemetry event emitted on a channel.</p>
-            <p class="field-list"><code>timestamp</code> <code>channel</code> <code>level</code> <code>message</code> <code>attributes</code> <code>correlation_id</code> <code>unmapped</code></p>
-          </article>
-          <article class="object-card">
-            <header><span class="object-index">E</span><h3>Diagnostics</h3></header>
-            <p>A collection payload of diagnostics.</p>
-            <p class="field-list"><code>schema_version</code> <code>diagnostics[]</code> <code>unmapped</code></p>
-          </article>
-        </div>
-
-        <div class="vocab-row">
-          <div><span class="vocab-label">severity</span> <code>error</code> <code>warning</code> <code>info</code> <code>hint</code></div>
-          <div><span class="vocab-label">level</span> <code>trace</code> <code>debug</code> <code>info</code> <code>warn</code> <code>error</code> <code>fatal</code></div>
-          <div><span class="vocab-label">status</span> <code>open</code> <code>resolved</code> <code>suppressed</code></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="band band-alt" id="runtimes">
-      <div class="wrap">
-        <p class="section-eyebrow"><span>04</span> Runtimes</p>
+        <p class="section-eyebrow"><span>03</span> Software</p>
         <h2>Same vectors,<br>every language.</h2>
 
-        <div class="runtime-grid">
-          <a class="runtime-card" href="https://github.com/precono/precono-rs">
-            <span class="runtime-lang">Rust</span>
+        <div class="projects-grid">
+          <a class="project-card" href="https://github.com/precono/precono-rs">
+            <span class="project-lang">Rust</span>
             <h3>precono-rs</h3>
             <p>Schema-driven engine crate: serde models, embedded JSON Schema validation, profile lint and registry.</p>
-            <span class="runtime-foot">crates.io-ready · MIT</span>
+            <span class="project-foot">crate <code>precono</code> · MIT</span>
           </a>
-          <a class="runtime-card" href="https://github.com/precono/precono-ruby">
-            <span class="runtime-lang">Ruby</span>
+          <a class="project-card" href="https://github.com/precono/precono-ruby">
+            <span class="project-lang">Ruby</span>
             <h3>precono-ruby</h3>
-            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable. Stdlib only — the gem is <code>precono</code>.</p>
-            <span class="runtime-foot">gem <code>precono</code> · Ruby ≥ 3.2</span>
+            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable. Stdlib only.</p>
+            <span class="project-foot">gem <code>precono</code> · Ruby ≥ 3.2</span>
           </a>
-          <a class="runtime-card" href="https://github.com/precono/precono-python">
-            <span class="runtime-lang">Python</span>
+          <a class="project-card" href="https://github.com/precono/precono-python">
+            <span class="project-lang">Python</span>
             <h3>precono-python</h3>
             <p>Frozen dataclasses, stdlib validation loaded from the schema submodule, pytest conformance suite.</p>
-            <span class="runtime-foot">package <code>precono</code> · stdlib only</span>
+            <span class="project-foot">package <code>precono</code> · stdlib only</span>
           </a>
-          <a class="runtime-card" href="https://github.com/precono/precono-ts">
-            <span class="runtime-lang">TypeScript</span>
+          <a class="project-card" href="https://github.com/precono/precono-ts">
+            <span class="project-lang">TypeScript</span>
             <h3>precono-ts</h3>
             <p>Typed models and <code>parse*</code> / <code>*ToJson</code> functions; <code>node --test</code> conformance suite.</p>
-            <span class="runtime-foot">npm <code>precono</code> · ESM · Node ≥ 22</span>
+            <span class="project-foot">npm <code>precono</code> · ESM · Node ≥ 22</span>
           </a>
         </div>
-
-        <p class="repo-links">
-          <a href="https://github.com/precono/precono-schema">precono-schema</a>
-          <a href="https://github.com/precono/precono-testsuite">precono-testsuite</a>
-          <a href="https://github.com/precono/docs">docs</a>
-        </p>
       </div>
     </section>
 
-    <section class="band" id="principles">
+    <section class="band band-alt" id="principles">
       <div class="wrap">
-        <p class="section-eyebrow"><span>05</span> Principles</p>
+        <p class="section-eyebrow"><span>04</span> Principles</p>
         <h2>What the contract promises.</h2>
 
         <ol class="principles">
@@ -351,6 +316,10 @@
             <h3>Adapters outside the core</h3>
             <p>JSON, text, SARIF and LSP projections and an OCSF-style mapping are exports of the neutral model — not part of it.</p>
           </li>
+          <li>
+            <h3>One testsuite, every runtime</h3>
+            <p>Every runtime runs the same shared vectors. A new vector must pass everywhere before it lands.</p>
+          </li>
         </ol>
       </div>
     </section>
@@ -360,9 +329,9 @@
     <div class="wrap footer-inner">
       <div>
         <p class="footer-brand">Precono</p>
-        <p class="footer-tag">Latin <em>praeco</em> — herald. Shared diagnostics<br>and logging channels for the Metanorma stack.</p>
+        <p class="footer-tag">Latin <em>praeco</em> — herald. Shared diagnostics<br>and logging channels for multi-library toolchains.</p>
       </div>
-      <nav aria-label="Repositories">
+      <nav class="footer-col" aria-label="Repositories">
         <p class="footer-heading">Repositories</p>
         <a href="https://github.com/precono/precono-schema">precono-schema</a>
         <a href="https://github.com/precono/precono-testsuite">precono-testsuite</a>
@@ -372,14 +341,13 @@
         <a href="https://github.com/precono/precono-ts">precono-ts</a>
         <a href="https://github.com/precono/docs">docs</a>
       </nav>
-      <div>
-        <p class="footer-heading">Reference</p>
-        <a href="https://github.com/precono/docs/blob/main/docs/01-meta-model.md">Meta-model</a>
-        <a href="https://github.com/precono/docs/blob/main/docs/02-messages.md">Message shapes</a>
-        <a href="https://github.com/precono/docs/blob/main/docs/04-profiles-and-registry.md">Profiles &amp; registry</a>
-        <a href="https://github.com/precono/docs/blob/main/docs/06-ractor-safety.md">Ractor safety</a>
-        <a href="https://github.com/precono/docs/blob/main/docs/07-export-adapters.md">Export adapters</a>
-      </div>
+      <nav class="footer-col" aria-label="Site">
+        <p class="footer-heading">Site</p>
+        <a href="/guide/">Documentation</a>
+        <a href="/docs/">Specifications</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+      </nav>
     </div>
     <div class="wrap footer-base">
       <span>© 2026 Precono contributors</span>
@@ -392,17 +360,20 @@
       var root = document.documentElement;
       var button = document.getElementById("theme-toggle");
       if (!button) return;
-
       function current() {
         var attr = root.getAttribute("data-theme");
         if (attr === "light" || attr === "dark") return attr;
         return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
-
       button.addEventListener("click", function () {
         var next = current() === "dark" ? "light" : "dark";
         root.setAttribute("data-theme", next);
         try { localStorage.setItem("precono-theme", next); } catch (e) {}
+      });
+      document.addEventListener("click", function (event) {
+        document.querySelectorAll("details.nav-dropdown[open]").forEach(function (details) {
+          if (!details.contains(event.target)) details.removeAttribute("open");
+        });
       });
     })();
   </script>

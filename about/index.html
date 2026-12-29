@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — Precono</title>
+  <meta name="description" content="About Precono: the name, the logo, the colours, the mission, the repositories and how to get involved.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("precono-theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Precono home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="30" height="30">
+            <circle cx="20" cy="44" r="5" fill="currentColor"/>
+            <path d="M27 37c4-4.5 4-11.5 0-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M35 43c7.5-8 7.5-19.5 0-27.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+            <path d="M44 50c11.5-12.5 11.5-30 0-42.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+          </svg>
+        </span>
+        <span class="brand-name">Precono</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/guide/#introduction">Introduction</a>
+        <details class="nav-dropdown">
+          <summary>Software</summary>
+          <div class="nav-dropdown-panel">
+            <a href="https://github.com/precono/precono-schema">precono-schema <span>single source of truth</span></a>
+            <a href="https://github.com/precono/precono-testsuite">precono-testsuite <span>conformance vectors</span></a>
+            <a href="https://github.com/precono/precono-rs">precono-rs <span>Rust engine</span></a>
+            <a href="https://github.com/precono/precono-ruby">precono-ruby <span>Ruby runtime</span></a>
+            <a href="https://github.com/precono/precono-python">precono-python <span>Python runtime</span></a>
+            <a href="https://github.com/precono/precono-ts">precono-ts <span>TypeScript runtime</span></a>
+          </div>
+        </details>
+        <a href="/guide/">Documentation</a>
+        <a href="/docs/">Specifications</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/" aria-current="page">About</a>
+        <a href="https://github.com/precono" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle colour theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="wrap">
+        <p class="eyebrow">About</p>
+        <h1>About Precono</h1>
+        <p class="lede">
+          The name, the mark, the colours, the mission — and the repositories
+          that make up the Precono project.
+        </p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap prose">
+        <h2>The name &amp; logo</h2>
+
+        <h3>The name</h3>
+        <p>
+          <strong>Precono</strong> derives from the Latin <em>praeco</em> — a
+          herald, a crier: the one who carries an announcement so that
+          everybody hears the same message. Diagnostics and log events are
+          the messages a toolchain needs to broadcast clearly; Precono is the
+          shared herald that gives them one form.
+        </p>
+
+        <h3>The mark</h3>
+        <p>
+          The Precono mark is a single cinnabar dot — the source of a message
+          — with three expanding golden arcs: the herald's call widening as
+          it travels. The dot anchors; the arcs are the same message heard at
+          increasing distance: in a library, in a process, in a log, in a
+          report.
+        </p>
+
+        <div class="logo-showcase">
+          <div class="logo-card light-card">
+            <div class="logo-card-header">Light</div>
+            <svg class="logo-display" viewBox="0 0 64 64" role="img" aria-label="Precono mark, light">
+              <rect width="64" height="64" rx="12" fill="#fffdf8"/>
+              <circle cx="20" cy="44" r="5" fill="#a5321f"/>
+              <path d="M27 37c4-4.5 4-11.5 0-16" fill="none" stroke="#a5321f" stroke-width="4" stroke-linecap="round"/>
+              <path d="M35 43c7.5-8 7.5-19.5 0-27.5" fill="none" stroke="#8a6b25" stroke-width="4" stroke-linecap="round"/>
+              <path d="M44 50c11.5-12.5 11.5-30 0-42.5" fill="none" stroke="#8a6b25" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="logo-card dark-card">
+            <div class="logo-card-header">Dark</div>
+            <svg class="logo-display" viewBox="0 0 64 64" role="img" aria-label="Precono mark, dark">
+              <rect width="64" height="64" rx="12" fill="#13110f"/>
+              <circle cx="20" cy="44" r="5" fill="#e2674c"/>
+              <path d="M27 37c4-4.5 4-11.5 0-16" fill="none" stroke="#e2674c" stroke-width="4" stroke-linecap="round"/>
+              <path d="M35 43c7.5-8 7.5-19.5 0-27.5" fill="none" stroke="#d1a94f" stroke-width="4" stroke-linecap="round"/>
+              <path d="M44 50c11.5-12.5 11.5-30 0-42.5" fill="none" stroke="#d1a94f" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+        </div>
+
+        <h3>The colours</h3>
+        <p>
+          The palette borrows from printed public notices: warm paper, dark
+          ink, the cinnabar of a herald's seal, and gold for the call itself.
+          In dark mode the same roles invert — dark paper, cream ink, lacquer
+          red and warm gold.
+        </p>
+        <div class="palette">
+          <div class="swatch"><span class="chip" style="background:#f6f1e7"></span><span class="name"><strong>Paper</strong>#f6f1e7</span></div>
+          <div class="swatch"><span class="chip" style="background:#1c1815"></span><span class="name"><strong>Ink</strong>#1c1815</span></div>
+          <div class="swatch"><span class="chip" style="background:#a5321f"></span><span class="name"><strong>Cinnabar</strong>#a5321f</span></div>
+          <div class="swatch"><span class="chip" style="background:#8a6b25"></span><span class="name"><strong>Gold</strong>#8a6b25</span></div>
+        </div>
+
+        <h2>Origin story</h2>
+        <p>
+          A toolchain of many libraries produces errors, warnings and
+          telemetry that all look different: free-form strings in one place,
+          ad-hoc hashes in another, unstructured logs everywhere. Consumers
+          cannot filter, correlate or project what they cannot read.
+        </p>
+        <p>
+          Precono was created to give every library in a stack one neutral
+          contract: a schema-driven <em>Diagnostic</em> carrying a namespaced
+          code, severity and location as API data, and declared
+          <em>Channel</em>s carrying structured telemetry as <em>LogEvent</em>s.
+          The contract is independent of any runtime, and profiles let each
+          library own its own codes, extensions and channels without
+          depending on anybody else.
+        </p>
+
+        <h2>Mission statement</h2>
+        <p>
+          Precono's mission is to make diagnostics and logging channels
+          <strong>portable, structured and safe to evolve</strong>. A message
+          produced by one library is understood — or at least tolerated — by
+          every other library and host, in any language, without breaking
+          when the contract grows.
+        </p>
+
+        <h2>The ecosystem</h2>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>Repository</th><th>Description</th><th>Category</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="https://github.com/precono/precono-schema">precono-schema</a></td>
+                <td>Single source of truth: JSON Schema, enums, dictionary, profile fragments, validation script</td>
+                <td>Core</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/precono/precono-testsuite">precono-testsuite</a></td>
+                <td>Shared cross-runtime JSON conformance vectors</td>
+                <td>Core</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/precono/precono-rs">precono-rs</a></td>
+                <td>Rust engine: serde models, embedded schema validation, registry</td>
+                <td>Runtime</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/precono/precono-ruby">precono-ruby</a></td>
+                <td>Ruby gem: frozen, Ractor-safe <code>Data</code> value objects</td>
+                <td>Runtime</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/precono/precono-python">precono-python</a></td>
+                <td>Python package: frozen dataclasses, stdlib validation</td>
+                <td>Runtime</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/precono/precono-ts">precono-ts</a></td>
+                <td>TypeScript package: typed models and parse/serialize functions</td>
+                <td>Runtime</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/precono/docs">docs</a></td>
+                <td>Precono specifications (PS 0001), compiled from AsciiDoc</td>
+                <td>Docs</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/precono/precono.github.io">precono.github.io</a></td>
+                <td>This website — www.precono.org</td>
+                <td>Web</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Open source</h2>
+        <p>
+          Precono is an open source project. All repositories are published on
+          GitHub under the MIT License.
+        </p>
+        <ul>
+          <li><strong>GitHub organization</strong>: <a href="https://github.com/precono">github.com/precono</a></li>
+          <li><strong>Specification</strong>: <a href="/docs/">www.precono.org/docs/</a></li>
+          <li><strong>Contributing</strong>: contributions are welcome — open issues or pull requests on the relevant repository.</li>
+          <li><strong>Issues</strong>: report bugs or request features on the repository's issue tracker.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-brand">Precono</p>
+        <p class="footer-tag">Latin <em>praeco</em> — herald. Shared diagnostics<br>and logging channels for multi-library toolchains.</p>
+      </div>
+      <nav class="footer-col" aria-label="Repositories">
+        <p class="footer-heading">Repositories</p>
+        <a href="https://github.com/precono/precono-schema">precono-schema</a>
+        <a href="https://github.com/precono/precono-testsuite">precono-testsuite</a>
+        <a href="https://github.com/precono/precono-rs">precono-rs</a>
+        <a href="https://github.com/precono/precono-ruby">precono-ruby</a>
+        <a href="https://github.com/precono/precono-python">precono-python</a>
+        <a href="https://github.com/precono/precono-ts">precono-ts</a>
+        <a href="https://github.com/precono/docs">docs</a>
+      </nav>
+      <nav class="footer-col" aria-label="Site">
+        <p class="footer-heading">Site</p>
+        <a href="/guide/">Documentation</a>
+        <a href="/docs/">Specifications</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <span>© 2026 Precono contributors</span>
+      <span>Schema 0.1.0 · MIT License</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.getElementById("theme-toggle");
+      if (!button) return;
+      function current() {
+        var attr = root.getAttribute("data-theme");
+        if (attr === "light" || attr === "dark") return attr;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      button.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("precono-theme", next); } catch (e) {}
+      });
+      document.addEventListener("click", function (event) {
+        document.querySelectorAll("details.nav-dropdown[open]").forEach(function (details) {
+          if (!details.contains(event.target)) details.removeAttribute("open");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — Precono</title>
+  <meta name="description" content="Precono documentation: quick start, message shapes, validation, profiles and registry, versioning, Ractor safety and export adapters.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("precono-theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Precono home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="30" height="30">
+            <circle cx="20" cy="44" r="5" fill="currentColor"/>
+            <path d="M27 37c4-4.5 4-11.5 0-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M35 43c7.5-8 7.5-19.5 0-27.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+            <path d="M44 50c11.5-12.5 11.5-30 0-42.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+          </svg>
+        </span>
+        <span class="brand-name">Precono</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/guide/#introduction" aria-current="page">Introduction</a>
+        <details class="nav-dropdown">
+          <summary>Software</summary>
+          <div class="nav-dropdown-panel">
+            <a href="https://github.com/precono/precono-schema">precono-schema <span>single source of truth</span></a>
+            <a href="https://github.com/precono/precono-testsuite">precono-testsuite <span>conformance vectors</span></a>
+            <a href="https://github.com/precono/precono-rs">precono-rs <span>Rust engine</span></a>
+            <a href="https://github.com/precono/precono-ruby">precono-ruby <span>Ruby runtime</span></a>
+            <a href="https://github.com/precono/precono-python">precono-python <span>Python runtime</span></a>
+            <a href="https://github.com/precono/precono-ts">precono-ts <span>TypeScript runtime</span></a>
+          </div>
+        </details>
+        <a href="/guide/">Documentation</a>
+        <a href="/docs/">Specifications</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+        <a href="https://github.com/precono" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle colour theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="wrap">
+        <p class="eyebrow">Documentation</p>
+        <h1>Documentation</h1>
+        <p class="lede">
+          A practical guide to the Precono contract: messages, validation,
+          profiles, versioning and adapters. The formal specification is at
+          <a href="/docs/">www.precono.org/docs/</a>.
+        </p>
+      </div>
+    </section>
+
+    <div class="wrap guide-layout">
+      <div>
+        <section class="guide-section" id="introduction">
+          <h2>Introduction</h2>
+          <p>
+            Precono is the shared core data model for harmonized diagnostics and
+            logging channels in multi-library toolchains. It defines two kinds
+            of message that share one neutral core:
+          </p>
+          <ul>
+            <li><strong>Diagnostic</strong> — errors, warnings, info and hints emitted as API data.</li>
+            <li><strong>Channel</strong> and <strong>LogEvent</strong> — structured telemetry on dot-namespaced channels.</li>
+          </ul>
+          <p>
+            The contract is schema-driven: one <a href="https://github.com/precono/precono-schema">schema
+            repository</a> is the single source of truth, and every runtime
+            (Rust, Ruby, Python, TypeScript) passes the same
+            <a href="https://github.com/precono/precono-testsuite">conformance vectors</a>.
+          </p>
+        </section>
+
+        <section class="guide-section" id="quick-start">
+          <h2>Quick start</h2>
+          <p>Messages are plain JSON objects with snake_case attributes.</p>
+          <h3>A Diagnostic</h3>
+<pre><code>{
+  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"code"</span>: <span class="s">"ACME_PARSE_ERROR"</span>,
+  <span class="k">"severity"</span>: <span class="s">"error"</span>,
+  <span class="k">"message"</span>: <span class="s">"Unexpected token at line 1"</span>,
+  <span class="k">"source"</span>: <span class="s">"acme"</span>,
+  <span class="k">"location"</span>: { <span class="k">"document"</span>: <span class="s">"records/a.json"</span>, <span class="k">"line"</span>: <span class="n">1</span>, <span class="k">"column"</span>: <span class="n">1</span> }
+}</code></pre>
+          <h3>A LogEvent</h3>
+<pre><code>{
+  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"timestamp"</span>: <span class="s">"2026-12-29T02:00:00Z"</span>,
+  <span class="k">"channel"</span>: <span class="s">"globex.compile"</span>,
+  <span class="k">"level"</span>: <span class="s">"info"</span>,
+  <span class="k">"message"</span>: <span class="s">"Compiled document"</span>,
+  <span class="k">"attributes"</span>: { <span class="k">"duration_ms"</span>: <span class="n">1200</span> }
+}</code></pre>
+          <h3>With a runtime</h3>
+          <p>Each runtime exposes the same model types and validation entry points. In Ruby:</p>
+<pre><code><span class="k">require</span> <span class="s">"precono"</span>
+
+diagnostic = <span class="n">Precono</span>::<span class="n">Diagnostic</span>.from_hash({
+  <span class="s">"code"</span> => <span class="s">"ACME_PARSE_ERROR"</span>,
+  <span class="s">"severity"</span> => <span class="s">"error"</span>,
+  <span class="s">"message"</span> => <span class="s">"Unexpected token at line 1"</span>,
+  <span class="s">"source"</span> => <span class="s">"acme"</span>
+})
+diagnostic.schema_version  <span class="c"># => "0.1.0"</span>
+diagnostic.to_json</code></pre>
+          <p>In Rust, Python and TypeScript the same shapes map to <code>Diagnostic::from_value</code>, <code>Diagnostic.from_dict</code> and <code>parseDiagnostic</code>.</p>
+        </section>
+
+        <section class="guide-section" id="messages">
+          <h2>Message shapes</h2>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Object</th><th>Required attributes</th><th>Optional attributes</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><code>Diagnostic</code></td>
+                  <td><code>code</code>, <code>severity</code>, <code>message</code>, <code>source</code></td>
+                  <td><code>schema_version</code>, <code>status</code>, <code>location</code>, <code>notes</code>, <code>related</code>, <code>correlation_id</code>, <code>metadata</code>, <code>unmapped</code></td>
+                </tr>
+                <tr>
+                  <td><code>Location</code></td>
+                  <td>at least one of the locating attributes</td>
+                  <td><code>document</code>, <code>element_id</code>, <code>line</code>, <code>column</code>, <code>span</code> (<code>start</code>, <code>end</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>Channel</code></td>
+                  <td><code>name</code>, <code>level</code>, <code>source</code></td>
+                  <td><code>schema_version</code>, <code>description</code>, <code>unmapped</code></td>
+                </tr>
+                <tr>
+                  <td><code>LogEvent</code></td>
+                  <td><code>timestamp</code>, <code>channel</code>, <code>level</code></td>
+                  <td><code>schema_version</code>, <code>message</code>, <code>attributes</code>, <code>correlation_id</code>, <code>unmapped</code></td>
+                </tr>
+                <tr>
+                  <td><code>Diagnostics</code></td>
+                  <td><code>diagnostics</code></td>
+                  <td><code>schema_version</code>, <code>unmapped</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <code>code</code> matches <code>^[A-Z][A-Z0-9_]*$</code>;
+            <code>source</code> matches <code>^[a-z][a-z0-9_]*$</code>;
+            channel names are dot-namespaced
+            (<code>^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$</code>);
+            <code>timestamp</code> is RFC 3339. Unknown top-level fields are
+            allowed and preserved. Full tables are in the
+            <a href="/docs/">specification</a>.
+          </p>
+        </section>
+
+        <section class="guide-section" id="validation">
+          <h2>Validation</h2>
+          <p>
+            Validation is driven by the schema documents (JSON Schema subset:
+            <code>type</code>, <code>required</code>, <code>properties</code>,
+            <code>additionalProperties</code>, <code>items</code>,
+            <code>enum</code>, <code>pattern</code>, <code>minLength</code>,
+            <code>minimum</code>, <code>minProperties</code>, enforced
+            <code>format: date-time</code>, file <code>$ref</code>s). Every
+            problem is reported with a JSON Pointer and the failed keyword:
+          </p>
+<pre><code>[
+  { <span class="k">"pointer"</span>: <span class="s">"/severity"</span>, <span class="k">"keyword"</span>: <span class="s">"enum"</span> },
+  { <span class="k">"pointer"</span>: <span class="s">"/code"</span>, <span class="k">"keyword"</span>: <span class="s">"required"</span> }
+]</code></pre>
+          <p>
+            For a missing required property the pointer is the pointer of the
+            missing property. Extension keywords used by Precono:
+            <code>namespace</code>, <code>const</code>,
+            <code>unregistered_source</code>, <code>undeclared_extension</code>.
+          </p>
+        </section>
+
+        <section class="guide-section" id="defaults">
+          <h2>Defaults &amp; unknown fields</h2>
+          <ul>
+            <li><strong>Defaults.</strong> <code>schema_version</code> defaults to <code>0.1.0</code> when absent; serialization always writes it.</li>
+            <li><strong>Optionals.</strong> Absent optional attributes stay absent; present empty arrays stay present; nothing is serialized as <code>null</code>.</li>
+            <li><strong>Round-trip.</strong> Parse then serialize deep-equals the canonical output and is idempotent.</li>
+            <li><strong>Unmapped.</strong> Unknown top-level fields are captured in <code>unmapped</code> (an explicit input <code>unmapped</code> object is merged too) and written back as top-level fields on serialization. The literal <code>unmapped</code> key never appears on the wire.</li>
+          </ul>
+<pre><code><span class="c">// input</span>
+{ <span class="k">"code"</span>: <span class="s">"ACME_PARSE_ERROR"</span>, <span class="k">"severity"</span>: <span class="s">"error"</span>, <span class="k">"message"</span>: <span class="s">"m"</span>, <span class="k">"source"</span>: <span class="s">"acme"</span>, <span class="k">"future_flag"</span>: <span class="k">true</span> }
+<span class="c">// model.unmapped  => {"future_flag": true}</span>
+<span class="c">// serialize       => {..., "schema_version": "0.1.0", "future_flag": true}</span></code></pre>
+        </section>
+
+        <section class="guide-section" id="vocabulary">
+          <h2>Vocabulary</h2>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Enum</th><th>Values</th></tr></thead>
+              <tbody>
+                <tr><td><code>severity</code></td><td><code>error</code>, <code>warning</code>, <code>info</code>, <code>hint</code></td></tr>
+                <tr><td><code>level</code></td><td><code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code>, <code>fatal</code></td></tr>
+                <tr><td><code>status</code></td><td><code>open</code>, <code>resolved</code>, <code>suppressed</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Diagnostic codes are namespaced per library. The schema ships a
+            neutral example world — <code>acme</code> (<code>ACME_</code>),
+            <code>globex</code> (<code>GLOBEX_</code>, <code>DOC_</code>,
+            <code>VALIDATE_</code>, <code>TEMPLATE_</code>) and
+            <code>example</code> (<code>EXAMPLE_</code>) — and your library
+            owns its own prefix through its profile.
+          </p>
+        </section>
+
+        <section class="guide-section" id="profiles">
+          <h2>Profiles &amp; registry</h2>
+          <p>
+            A <strong>profile fragment</strong> is a library's contribution to
+            the registry: its <code>source</code>, code prefixes, dictionary
+            entries, extension attributes and declared channels.
+          </p>
+<pre><code>{
+  <span class="k">"profile"</span>: <span class="s">"acme"</span>,
+  <span class="k">"source"</span>: <span class="s">"acme"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"code_prefixes"</span>: [<span class="s">"ACME_"</span>],
+  <span class="k">"extensions"</span>: {
+    <span class="k">"acme.record_id"</span>: { <span class="k">"type"</span>: <span class="s">"string"</span>, <span class="k">"applies_to"</span>: [<span class="s">"Diagnostic"</span>, <span class="s">"LogEvent"</span>] }
+  },
+  <span class="k">"channels"</span>: [
+    { <span class="k">"name"</span>: <span class="s">"acme.parse"</span>, <span class="k">"level"</span>: <span class="s">"info"</span>, <span class="k">"source"</span>: <span class="s">"acme"</span> }
+  ]
+}</code></pre>
+          <ul>
+            <li><strong>Extensions</strong> live in <code>metadata</code> keyed as <code>&lt;profile&gt;.&lt;attribute&gt;</code> and are type-checked against the registry.</li>
+            <li><strong>Namespace ownership</strong>: codes must start with an allowed prefix of their source; channels must start with the source/profile segment.</li>
+            <li><strong>Host aggregation</strong>: libraries depend only on Precono and expose a read-only provider API; the host queries providers, builds a <code>Registry</code>, and merges code dictionary, extensions and channels.</li>
+            <li><strong>Per-Ractor loggers</strong>: the frozen registry is shared; each Ractor materialises its own logger from it.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="versioning">
+          <h2>Versioning</h2>
+          <p>
+            <code>schema_version</code> is SemVer (currently <code>0.1.0</code>).
+            The policy is additive: new optional attributes, codes, profiles,
+            channels, extension declarations and enum values bump the minor
+            version; breaking changes bump the major. Unknown fields from newer
+            emitters are preserved in <code>unmapped</code>, so older consumers
+            keep working.
+          </p>
+        </section>
+
+        <section class="guide-section" id="ractor">
+          <h2>Ractor safety</h2>
+          <p>
+            The Ruby runtime's models are frozen <code>Data</code> value
+            objects with deeply frozen nested values, so a parsed diagnostic is
+            <code>Ractor.shareable?</code>. Schema documents and enum
+            vocabularies are loaded once into frozen constants; validation is
+            stateless. Mutable logger state stays per-Ractor and is
+            materialised from frozen configuration.
+          </p>
+        </section>
+
+        <section class="guide-section" id="adapters">
+          <h2>Export adapters</h2>
+          <p>Adapters live outside the core and consume the neutral models:</p>
+          <ul>
+            <li><strong>JSON</strong> — canonical serialization, NDJSON for streams.</li>
+            <li><strong>Text presenter</strong> — <code>file:line:col: severity[CODE]: message</code>.</li>
+            <li><strong>SARIF 2.1.0</strong> — <code>ruleId</code>, <code>level</code>, <code>physicalLocation</code>, <code>properties</code>.</li>
+            <li><strong>LSP</strong> — severity 1–4, 0-based ranges, <code>code</code>, <code>source</code>, <code>relatedInformation</code>.</li>
+            <li><strong>OCSF-style mapping</strong> — <code>severity_id</code>, <code>status_id</code>, <code>correlation_uid</code>, <code>unmapped</code>.</li>
+          </ul>
+          <p>See the <a href="/docs/">specification</a> for the mapping tables.</p>
+        </section>
+
+        <section class="guide-section" id="resources">
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="/docs/">Specification (PS 0001)</a> — compiled from AsciiDoc.</li>
+            <li><a href="https://github.com/precono/precono-schema">precono-schema</a> — JSON Schema, enums, dictionary, profiles.</li>
+            <li><a href="https://github.com/precono/precono-testsuite">precono-testsuite</a> — shared conformance vectors.</li>
+            <li><a href="https://github.com/precono/precono-rs">precono-rs</a>, <a href="https://github.com/precono/precono-ruby">precono-ruby</a>, <a href="https://github.com/precono/precono-python">precono-python</a>, <a href="https://github.com/precono/precono-ts">precono-ts</a> — runtimes.</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#introduction">Introduction</a></li>
+          <li><a href="#quick-start">Quick start</a></li>
+          <li><a href="#messages">Message shapes</a></li>
+          <li><a href="#validation">Validation</a></li>
+          <li><a href="#defaults">Defaults &amp; unknown fields</a></li>
+          <li><a href="#vocabulary">Vocabulary</a></li>
+          <li><a href="#profiles">Profiles &amp; registry</a></li>
+          <li><a href="#versioning">Versioning</a></li>
+          <li><a href="#ractor">Ractor safety</a></li>
+          <li><a href="#adapters">Export adapters</a></li>
+          <li><a href="#resources">Resources</a></li>
+        </ol>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-brand">Precono</p>
+        <p class="footer-tag">Latin <em>praeco</em> — herald. Shared diagnostics<br>and logging channels for multi-library toolchains.</p>
+      </div>
+      <nav class="footer-col" aria-label="Repositories">
+        <p class="footer-heading">Repositories</p>
+        <a href="https://github.com/precono/precono-schema">precono-schema</a>
+        <a href="https://github.com/precono/precono-testsuite">precono-testsuite</a>
+        <a href="https://github.com/precono/precono-rs">precono-rs</a>
+        <a href="https://github.com/precono/precono-ruby">precono-ruby</a>
+        <a href="https://github.com/precono/precono-python">precono-python</a>
+        <a href="https://github.com/precono/precono-ts">precono-ts</a>
+        <a href="https://github.com/precono/docs">docs</a>
+      </nav>
+      <nav class="footer-col" aria-label="Site">
+        <p class="footer-heading">Site</p>
+        <a href="/guide/">Documentation</a>
+        <a href="/docs/">Specifications</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <span>© 2026 Precono contributors</span>
+      <span>Schema 0.1.0 · MIT License</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.getElementById("theme-toggle");
+      if (!button) return;
+      function current() {
+        var attr = root.getAttribute("data-theme");
+        if (attr === "light" || attr === "dark") return attr;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      button.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("precono-theme", next); } catch (e) {}
+      });
+      document.addEventListener("click", function (event) {
+        document.querySelectorAll("details.nav-dropdown[open]").forEach(function (details) {
+          if (!details.contains(event.target)) details.removeAttribute("open");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
