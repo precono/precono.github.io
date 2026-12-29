@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check site files
+        run: |
+          test -f index.html
+          test -f styles.css
+          test -f CNAME
+          test "$(cat CNAME)" = "www.precono.org"
+          grep -q 'styles.css' index.html
+          echo "precono.github.io: OK"
