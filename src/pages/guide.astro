@@ -41,16 +41,22 @@ import Base from "../layouts/Base.astro";
           <p>Messages are plain JSON objects with snake_case attributes.</p>
           <h3>A Diagnostic</h3>
 <pre><code>&#123;
-  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"0.3.0"</span>,
   <span class="k">"code"</span>: <span class="s">"ACME_PARSE_ERROR"</span>,
   <span class="k">"severity"</span>: <span class="s">"error"</span>,
   <span class="k">"message"</span>: <span class="s">"Unexpected token at line 1"</span>,
   <span class="k">"source"</span>: <span class="s">"acme"</span>,
-  <span class="k">"location"</span>: &#123; <span class="k">"document"</span>: <span class="s">"records/a.json"</span>, <span class="k">"line"</span>: <span class="n">1</span>, <span class="k">"column"</span>: <span class="n">1</span> &#125;
+  <span class="k">"location"</span>: &#123;
+    <span class="k">"artifact"</span>: <span class="s">"records/a.json"</span>,
+    <span class="k">"range"</span>: &#123;
+      <span class="k">"start"</span>: &#123; <span class="k">"line"</span>: <span class="n">1</span>, <span class="k">"column"</span>: <span class="n">1</span> &#125;,
+      <span class="k">"end"</span>: &#123; <span class="k">"line"</span>: <span class="n">1</span>, <span class="k">"column"</span>: <span class="n">5</span> &#125;
+    &#125;
+  &#125;
 &#125;</code></pre>
           <h3>A LogEvent</h3>
 <pre><code>&#123;
-  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"0.3.0"</span>,
   <span class="k">"timestamp"</span>: <span class="s">"2026-12-29T02:00:00Z"</span>,
   <span class="k">"channel"</span>: <span class="s">"globex.compile"</span>,
   <span class="k">"level"</span>: <span class="s">"info"</span>,
@@ -67,7 +73,7 @@ diagnostic = <span class="n">Precono</span>::<span class="n">Diagnostic</span>.f
   <span class="s">"message"</span> => <span class="s">"Unexpected token at line 1"</span>,
   <span class="s">"source"</span> => <span class="s">"acme"</span>
 &#125;)
-diagnostic.schema_version  <span class="c"># => "0.1.0"</span>
+diagnostic.schema_version  <span class="c"># => "0.3.0"</span>
 diagnostic.to_json</code></pre>
           <p>In Rust, Python and TypeScript the same shapes map to <code>Diagnostic::from_value</code>, <code>Diagnostic.from_dict</code> and <code>parseDiagnostic</code>.</p>
         </section>
@@ -81,27 +87,42 @@ diagnostic.to_json</code></pre>
                 <tr>
                   <td><code>Diagnostic</code></td>
                   <td><code>code</code>, <code>severity</code>, <code>message</code>, <code>source</code></td>
-                  <td><code>schema_version</code>, <code>status</code>, <code>location</code>, <code>notes</code>, <code>related</code>, <code>correlation_id</code>, <code>metadata</code>, <code>unmapped</code></td>
+                  <td><code>schema_version</code>, <code>status</code>, <code>classification</code>, <code>location</code>, <code>notes</code>, <code>related</code>, <code>fix</code>, <code>correlation_id</code>, <code>metadata</code>, <code>unmapped</code></td>
                 </tr>
                 <tr>
                   <td><code>Location</code></td>
-                  <td>at least one of the locating attributes</td>
-                  <td><code>document</code>, <code>element_id</code>, <code>line</code>, <code>column</code>, <code>span</code> (<code>start</code>, <code>end</code>)</td>
+                  <td>at least one locating attribute (<code>artifact</code>, <code>range</code>, <code>pointer</code>, <code>symbol</code>, <code>context</code>)</td>
+                  <td><code>artifact</code>, <code>range</code> (<code>start</code>/<code>end</code> positions with <code>offset</code> or <code>line</code>/<code>column</code>), <code>pointer</code> + <code>pointer_scheme</code>, <code>symbol</code>, <code>context</code></td>
                 </tr>
                 <tr>
                   <td><code>Channel</code></td>
                   <td><code>name</code>, <code>level</code>, <code>source</code></td>
-                  <td><code>schema_version</code>, <code>description</code>, <code>unmapped</code></td>
+                  <td><code>schema_version</code>, <code>description</code>, <code>classification</code>, <code>unmapped</code></td>
                 </tr>
                 <tr>
                   <td><code>LogEvent</code></td>
                   <td><code>timestamp</code>, <code>channel</code>, <code>level</code></td>
-                  <td><code>schema_version</code>, <code>message</code>, <code>attributes</code>, <code>correlation_id</code>, <code>unmapped</code></td>
+                  <td><code>schema_version</code>, <code>message</code>, <code>attributes</code>, <code>classification</code>, <code>correlation_id</code>, <code>unmapped</code></td>
                 </tr>
                 <tr>
                   <td><code>Diagnostics</code></td>
                   <td><code>diagnostics</code></td>
-                  <td><code>schema_version</code>, <code>unmapped</code></td>
+                  <td><code>schema_version</code>, <code>provenance</code>, <code>unmapped</code></td>
+                </tr>
+                <tr>
+                  <td><code>Provenance</code></td>
+                  <td><code>tool</code>, <code>schema_version</code>, <code>input_digest</code></td>
+                  <td><code>correlation_id</code>, <code>produced_at</code></td>
+                </tr>
+                <tr>
+                  <td><code>StreamEnvelope</code></td>
+                  <td><code>message</code></td>
+                  <td><code>schema_version</code>, <code>seq</code>, <code>timestamp</code>, <code>correlation_id</code>, <code>process</code>, <code>unmapped</code></td>
+                </tr>
+                <tr>
+                  <td><code>Policy</code></td>
+                  <td>none (all attributes optional)</td>
+                  <td><code>schema_version</code>, <code>filter</code>, <code>routing</code>, <code>escalations</code>, <code>suppressions</code>, <code>sampling</code>, <code>budget</code></td>
                 </tr>
               </tbody>
             </table>
@@ -124,8 +145,8 @@ diagnostic.to_json</code></pre>
             <code>type</code>, <code>required</code>, <code>properties</code>,
             <code>additionalProperties</code>, <code>items</code>,
             <code>enum</code>, <code>pattern</code>, <code>minLength</code>,
-            <code>minimum</code>, <code>minProperties</code>, enforced
-            <code>format: date-time</code>, file <code>$ref</code>s). Every
+            <code>minimum</code>, <code>maximum</code>, <code>minProperties</code>,
+            enforced <code>format: date-time</code>, file <code>$ref</code>s). Every
             problem is reported with a JSON Pointer and the failed keyword:
           </p>
 <pre><code>[
@@ -136,14 +157,16 @@ diagnostic.to_json</code></pre>
             For a missing required property the pointer is the pointer of the
             missing property. Extension keywords used by Precono:
             <code>namespace</code>, <code>const</code>,
-            <code>unregistered_source</code>, <code>undeclared_extension</code>.
+            <code>unregistered_source</code>, <code>undeclared_extension</code>
+            (and <code>unknown_code</code>, <code>deprecated_code</code> under
+            strict registry validation).
           </p>
         </section>
 
         <section class="guide-section" id="defaults">
           <h2>Defaults &amp; unknown fields</h2>
           <ul>
-            <li><strong>Defaults.</strong> <code>schema_version</code> defaults to <code>0.1.0</code> when absent; serialization always writes it.</li>
+            <li><strong>Defaults.</strong> <code>schema_version</code> defaults to <code>0.3.0</code> when absent; serialization always writes it.</li>
             <li><strong>Optionals.</strong> Absent optional attributes stay absent; present empty arrays stay present; nothing is serialized as <code>null</code>.</li>
             <li><strong>Round-trip.</strong> Parse then serialize deep-equals the canonical output and is idempotent.</li>
             <li><strong>Unmapped.</strong> Unknown top-level fields are captured in <code>unmapped</code> (an explicit input <code>unmapped</code> object is merged too) and written back as top-level fields on serialization. The literal <code>unmapped</code> key never appears on the wire.</li>
@@ -151,7 +174,7 @@ diagnostic.to_json</code></pre>
 <pre><code><span class="c">// input</span>
 &#123; <span class="k">"code"</span>: <span class="s">"ACME_PARSE_ERROR"</span>, <span class="k">"severity"</span>: <span class="s">"error"</span>, <span class="k">"message"</span>: <span class="s">"m"</span>, <span class="k">"source"</span>: <span class="s">"acme"</span>, <span class="k">"future_flag"</span>: <span class="k">true</span> &#125;
 <span class="c">// model.unmapped  => &#123;"future_flag": true&#125;</span>
-<span class="c">// serialize       => &#123;..., "schema_version": "0.1.0", "future_flag": true&#125;</span></code></pre>
+<span class="c">// serialize       => &#123;..., "schema_version": "0.3.0", "future_flag": true&#125;</span></code></pre>
         </section>
 
         <section class="guide-section" id="vocabulary">
@@ -163,6 +186,8 @@ diagnostic.to_json</code></pre>
                 <tr><td><code>severity</code></td><td><code>error</code>, <code>warning</code>, <code>info</code>, <code>hint</code></td></tr>
                 <tr><td><code>level</code></td><td><code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code>, <code>fatal</code></td></tr>
                 <tr><td><code>status</code></td><td><code>open</code>, <code>resolved</code>, <code>suppressed</code></td></tr>
+                <tr><td><code>classification</code></td><td><code>public</code>, <code>internal</code>, <code>private</code>, <code>secret</code></td></tr>
+                <tr><td><code>applicability</code></td><td><code>safe</code>, <code>unsafe</code>, <code>manual</code></td></tr>
               </tbody>
             </table>
           </div>
@@ -211,7 +236,7 @@ diagnostic.to_json</code></pre>
 <pre><code>&#123;
   <span class="k">"profile"</span>: <span class="s">"acme"</span>,
   <span class="k">"source"</span>: <span class="s">"acme"</span>,
-  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"0.3.0"</span>,
   <span class="k">"code_prefixes"</span>: [<span class="s">"ACME_"</span>],
   <span class="k">"extensions"</span>: &#123;
     <span class="k">"acme.record_id"</span>: &#123; <span class="k">"type"</span>: <span class="s">"string"</span>, <span class="k">"applies_to"</span>: [<span class="s">"Diagnostic"</span>, <span class="s">"LogEvent"</span>] &#125;
@@ -223,20 +248,124 @@ diagnostic.to_json</code></pre>
           <ul>
             <li><strong>Extensions</strong> live in <code>metadata</code> keyed as <code>&lt;profile&gt;.&lt;attribute&gt;</code> and are type-checked against the registry.</li>
             <li><strong>Namespace ownership</strong>: codes must start with an allowed prefix of their source; channels must start with the source/profile segment.</li>
-            <li><strong>Host aggregation</strong>: libraries depend only on Precono and expose a read-only provider API; the host queries providers, builds a <code>Registry</code>, and merges code dictionary, extensions and channels.</li>
+            <li><strong>Code lifecycle</strong>: dictionary and profile entries may carry <code>deprecated</code>, <code>replacement</code> and <code>aliases</code>. Strict registry validation reports <code>unknown_code</code> and <code>deprecated_code</code>; <code>resolve_code</code> follows aliases and replacements.</li>
+            <li><strong>Signed profiles</strong>: a profile may carry an Ed25519 <code>signature</code> (<code>keyid</code>, <code>value</code>). <code>profile_digest</code> is the SHA-256 of the RFC 8785 canonical JSON of the profile with <code>signature</code> removed.</li>
+            <li><strong>Host aggregation</strong>: libraries depend only on Precono and expose a read-only provider API; the host queries providers, builds a <code>Registry</code>, and merges code dictionary, extensions and channels. <code>describe_profile</code> exposes a profile's capabilities.</li>
             <li><strong>Per-Ractor loggers</strong>: the frozen registry is shared; each Ractor materialises its own logger from it.</li>
           </ul>
+        </section>
+
+        <section class="guide-section" id="streams">
+          <h2>Streams &amp; policy</h2>
+          <p>
+            Multi-process stacks coordinate messages through JSONL: one
+            <code>StreamEnvelope</code> per record, carrying <code>seq</code>,
+            <code>timestamp</code>, <code>correlation_id</code>, <code>process</code>
+            metadata and a wrapped <code>message</code> (a Diagnostic, Channel,
+            LogEvent or Diagnostics). Validating an envelope validates the
+            envelope schema and then the message target detected from its fields,
+            reporting message errors at <code>/message/&lt;pointer&gt;</code>.
+          </p>
+          <ul>
+            <li><strong>Stream helpers</strong>: <code>encode_stream</code> produces
+            canonical JSONL with sequence numbers; <code>decode_stream</code> parses
+            and validates lines. <code>sink_from_env</code> resolves
+            <code>PRECONO_ENDPOINT</code> / <code>PRECONO_SINK</code> (default
+            <code>jsonl://stdout</code>); <code>correlation_id_from_env</code> reads
+            <code>PRECONO_CORRELATION_ID</code> or a W3C <code>TRACEPARENT</code>.</li>
+            <li><strong>Policy</strong>: a <code>policy</code> document declares
+            <code>filter</code>, <code>routing</code>, <code>escalations</code>,
+            <code>suppressions</code>, <code>sampling</code> and <code>budget</code>.
+            <code>evaluate_policy</code> / <code>apply_policy</code> return a
+            deterministic decision per message — <code>&#123;emit, sinks, severity,
+            reason&#125;</code> — with most-specific-wins selectors, expiring
+            suppressions, deterministic sampling (SHA-256 of the canonical message)
+            and a run-wide budget.</li>
+            <li><strong>Local aggregator</strong>: <code>preconod</code> (Rust) reads
+            JSONL from stdin, files or a Unix socket, evaluates <code>--policy
+            FILE</code>, and fans out to <code>text://</code>, <code>jsonl://</code>,
+            <code>sarif://</code>, <code>otlp://</code> and
+            <code>otlp-http://HOST:PORT[/path]</code> sinks.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="cli">
+          <h2>Command-line interface</h2>
+          <p>Every runtime ships the same <code>precono</code> CLI:</p>
+<pre><code>precono validate [--profile FILE]... [--registry FILE]... [--strict] FILE...
+precono canonicalize FILE
+precono collect --merge [--profile FILE]... [--registry FILE]... [--strict] [--output FILE] FILE...
+precono schema [NAME]
+precono version</code></pre>
+          <ul>
+            <li><code>validate</code> detects the document target in order: a
+            <code>message</code> object (without message discriminator keys) is a
+            <code>stream_envelope</code>; otherwise <code>diagnostics</code>,
+            <code>diagnostic</code> (<code>severity</code>/<code>code</code>),
+            <code>log_event</code> (<code>channel</code>/<code>timestamp</code>),
+            <code>channel</code> (<code>name</code> or <code>level</code>+<code>source</code>),
+            <code>provenance</code> (<code>tool</code>/<code>input_digest</code>) or
+            <code>policy</code>.</li>
+            <li><code>schema</code> lists the schema target names; <code>schema NAME</code>
+            prints one embedded schema, enums, dictionary or manifest document.</li>
+            <li><code>collect --merge</code> merges diagnostics from JSON/JSONL inputs
+            into one Diagnostics payload; <code>canonicalize</code> prints RFC 8785
+            canonical JSON.</li>
+            <li>Exit codes: <code>0</code> success, <code>1</code> validation or parse
+            error, <code>2</code> usage or I/O error.</li>
+          </ul>
+          <p>
+            Messages, profiles, registries, policies and streams are untrusted JSON:
+            validation never executes code, and the only network transport is the
+            explicit <code>otlp-http://</code> sink (plain HTTP; terminate TLS at the
+            receiver). Vulnerabilities are reported privately through GitHub security
+            advisories; each runtime ships a <code>SECURITY.md</code>.
+          </p>
+        </section>
+
+        <section class="guide-section" id="derived">
+          <h2>Derived computations &amp; projections</h2>
+          <ul>
+            <li><strong>Content key</strong>: <code>content_key</code> is the SHA-256
+            of the canonical JSON of <code>&#123;code, input_digest?, location?&#125;</code> —
+            the same key used for SARIF partial fingerprints, baselines and deltas.</li>
+            <li><strong>Baselines</strong>: <code>Baseline.diff</code> /
+            <code>Baseline.update</code> track new, fixed and persistent diagnostics;
+            <code>filter_by_artifacts</code> and <code>escalate_multiplicity</code>
+            refine a collection.</li>
+            <li><strong>Attestations</strong>: <code>attestation</code> emits an in-toto
+            v1 statement whose subject digest covers the canonical Diagnostics
+            payload.</li>
+            <li><strong>Projections</strong>: deterministic SARIF 2.1.0, LSP
+            diagnostics, LSP code actions and OTLP logs, pinned by golden vectors.</li>
+            <li><strong>Canonical JSON</strong>: RFC 8785 (JCS) — keys sorted by
+            UTF-16 code units, ECMAScript number formatting with IEEE 754 doubles,
+            minimal string escaping.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="browser">
+          <h2>Browser &amp; edge</h2>
+          <p>
+            The TypeScript package exposes a second entry point,
+            <code>precono/browser</code>, carrying the same core API with the 0.3.0
+            schema documents embedded at build time and no Node built-ins in the
+            module graph. Hashing uses Web Crypto when available with a pure
+            TypeScript SHA-256 fallback.
+          </p>
         </section>
 
         <section class="guide-section" id="versioning">
           <h2>Versioning</h2>
           <p>
-            <code>schema_version</code> is SemVer (currently <code>0.1.0</code>).
+            <code>schema_version</code> is SemVer (currently <code>0.3.0</code>).
             The policy is additive: new optional attributes, codes, profiles,
-            channels, extension declarations and enum values bump the minor
-            version; breaking changes bump the major. Unknown fields from newer
-            emitters are preserved in <code>unmapped</code>, so older consumers
-            keep working.
+            channels, extension declarations, schema targets and enum values bump
+            the minor version; breaking changes bump the major. The schema
+            repository enforces it with a compatibility checker that fails CI on
+            any change that is not additive. Unknown fields from newer emitters
+            are preserved in <code>unmapped</code>, so older consumers keep
+            working.
           </p>
         </section>
 
@@ -288,6 +417,10 @@ diagnostic.to_json</code></pre>
           <li><a href="#vocabulary">Vocabulary</a></li>
           <li><a href="#schema">Schema and vocabulary</a></li>
           <li><a href="#profiles">Profiles &amp; registry</a></li>
+          <li><a href="#streams">Streams &amp; policy</a></li>
+          <li><a href="#cli">Command-line interface</a></li>
+          <li><a href="#derived">Derived computations &amp; projections</a></li>
+          <li><a href="#browser">Browser &amp; edge</a></li>
           <li><a href="#versioning">Versioning</a></li>
           <li><a href="#ractor">Ractor safety</a></li>
           <li><a href="#adapters">Export adapters</a></li>
