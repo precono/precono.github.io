@@ -1,23 +1,49 @@
 name: CI
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-  pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    name: Build, test and conformance check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Check site files
-        run: |
-          test -f index.html
-          test -f styles.css
-          test -f CNAME
-          test "$(cat CNAME)" = "www.precono.org"
-          grep -q 'styles.css' index.html
-          echo "precono.github.io: OK"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Site conformance check
+        run: npm run check:conformance
+
+      - name: Test
+        run: npm test
+
+      - name: Verify NewsML-G2 feed
+        run: test -f dist/news-data/newsml.xml
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
