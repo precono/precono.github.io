@@ -9,7 +9,7 @@
     "build": "astro build && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
     "check:conformance": "node scripts/site-conformance-check.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://precono.org/schema/0.3/log_event.schema.json",
+  "title": "Precono LogEvent",
+  "description": "A telemetry event emitted on a Precono channel.",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "channel",
+    "level"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "default": "0.3.0",
+      "description": "SemVer of the Precono schema this event conforms to. Optional on input; runtimes materialise the default."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with an offset, e.g. 2026-12-29T02:00:00Z or 2026-12-29T10:00:00+08:00."
+    },
+    "channel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Dot-namespaced channel name, e.g. acme.parse."
+    },
+    "level": {
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error",
+        "fatal"
+      ],
+      "description": "Level of this event."
+    },
+    "message": {
+      "type": "string",
+      "description": "Human-readable event text."
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Structured event attributes."
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque identifier shared by diagnostics and log events from one operation."
+    },
+    "classification": {
+      "enum": [
+        "public",
+        "internal",
+        "private",
+        "secret"
+      ],
+      "description": "Data classification label of the event."
+    },
+    "unmapped": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Unknown fields preserved verbatim from a newer emitter. Runtimes merge parsed unknown top-level fields into this map and write its entries back as top-level fields on serialization."
+    },
+    "@context": {
+      "type": [
+        "string",
+        "object",
+        "array"
+      ],
+      "description": "JSON-LD context: a URI reference, an inline context object, or an array of contexts (e.g. https://precono.org/ns/0.3/context.jsonld). Accepted as a JSON-LD keyword."
+    },
+    "@type": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "description": "JSON-LD type of this object, e.g. precono:LogEvent (expanding to https://precono.org/ns/0.3#LogEvent). Accepted as a JSON-LD keyword."
+    },
+    "@id": {
+      "type": "string",
+      "description": "JSON-LD node identifier (an IRI). Accepted as a JSON-LD keyword."
+    }
+  }
+}

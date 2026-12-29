@@ -400,6 +400,31 @@ table.data td code { white-space: nowrap; }
 .footer-col a:hover { color: var(--accent); }
 .footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; padding-block: 1.1rem 1.4rem; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); }
 
+/* Schema reference page */
+.schema-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin: 0 0 0.8rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-faint); }
+.schema-meta a { color: var(--accent); }
+.schema-facts { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin: 0.8rem 0 1rem; font-size: 0.88rem; color: var(--ink-soft); }
+.schema-facts strong { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin-right: 0.35em; }
+.schema-props td:first-child { white-space: nowrap; }
+.schema-props td p { color: var(--ink-soft); }
+.presence { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--rule); border-radius: 999px; padding: 0.08rem 0.45rem; white-space: nowrap; }
+.presence-required { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.type-note { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-faint); }
+.constraints { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; margin-top: 0.4rem; }
+.constraint { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-faint); }
+.constraint code { font-size: 0.95em; white-space: normal; word-break: break-word; }
+.nested-props { margin-top: 0.55rem; font-size: 0.86rem; }
+.nested-props > summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--accent); }
+.nested-props .table-wrap { margin: 0.45rem 0 0.2rem; }
+.nested-props .table-wrap table.data { min-width: 0; font-size: 0.84rem; }
+.schema-defs { margin-top: 1.4rem; }
+.schema-defs h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+.schema-def { margin-bottom: 0.9rem; }
+.schema-def > p { color: var(--ink-soft); font-size: 0.92rem; }
+.dictionary-details > summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; color: var(--accent); margin: 0.6rem 0; }
+.dictionary-table { max-height: 30rem; overflow: auto; border: 1px solid var(--rule); border-radius: var(--radius); }
+.dictionary-table table.data { margin: 0; }
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 960px) {

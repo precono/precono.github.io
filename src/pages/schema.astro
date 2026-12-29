@@ -1,0 +1,559 @@
+---
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import Base from "../layouts/Base.astro";
+
+type SchemaProp = {
+  $ref?: string;
+  type?: string | string[];
+  enum?: unknown[];
+  const?: unknown;
+  items?: SchemaProp;
+  properties?: Record<string, SchemaProp>;
+  required?: string[];
+  additionalProperties?: boolean | SchemaProp;
+  pattern?: string;
+  format?: string;
+  minLength?: number;
+  maxLength?: number;
+  minimum?: number;
+  maximum?: number;
+  minItems?: number;
+  minProperties?: number;
+  default?: unknown;
+  description?: string;
+  title?: string;
+};
+
+type JsonSchema = SchemaProp & {
+  $id?: string;
+  $schema?: string;
+  $defs?: Record<string, SchemaProp>;
+};
+
+type TargetSpec = {
+  name: string;
+  slug: string;
+  file: string;
+};
+
+type LoadedTarget = TargetSpec & {
+  schema: JsonSchema;
+};
+
+type ProfileDoc = {
+  profile: string;
+  profile_version?: string;
+  schema_version?: string;
+  source: string;
+  description?: string;
+  code_prefixes?: string[];
+  codes?: Record<string, unknown>;
+  channels?: unknown[];
+};
+
+type DictionaryDoc = {
+  $id: string;
+  schema_version: string;
+  description?: string;
+  codes: Record<
+    string,
+    {
+      source: string;
+      default_severity?: string;
+      summary: string;
+      doc_url?: string;
+    }
+  >;
+};
+
+type EnumsDoc = {
+  $id: string;
+  schema_version: string;
+  description?: string;
+  enums: Record<string, { description?: string; values: string[] }>;
+};
+
+const SCHEMA_VERSION = "0.3";
+const SCHEMA_DIR = join(process.cwd(), "public", "schema", SCHEMA_VERSION);
+
+const TARGET_SPECS: TargetSpec[] = [
+  { name: "Diagnostic", slug: "diagnostic", file: "diagnostic.schema.json" },
+  { name: "Location", slug: "location", file: "location.schema.json" },
+  { name: "Channel", slug: "channel", file: "channel.schema.json" },
+  { name: "LogEvent", slug: "log-event", file: "log_event.schema.json" },
+  { name: "Diagnostics", slug: "diagnostics", file: "diagnostics.schema.json" },
+  { name: "Provenance", slug: "provenance", file: "provenance.schema.json" },
+  { name: "StreamEnvelope", slug: "stream-envelope", file: "stream_envelope.schema.json" },
+  { name: "Policy", slug: "policy", file: "policy.schema.json" },
+  { name: "Profile", slug: "profile", file: "profile.schema.json" },
+];
+
+const targets: LoadedTarget[] = TARGET_SPECS.map((spec) => ({
+  ...spec,
+  schema: JSON.parse(
+    readFileSync(join(SCHEMA_DIR, spec.file), "utf8"),
+  ) as JsonSchema,
+}));
+const targetByFile = new Map(targets.map((target) => [target.file, target]));
+
+const enumsDoc = JSON.parse(
+  readFileSync(join(SCHEMA_DIR, "enums.json"), "utf8"),
+) as EnumsDoc;
+const schemaVersion = enumsDoc.schema_version;
+const sharedEnums = Object.entries(enumsDoc.enums);
+
+const dictionary = JSON.parse(
+  readFileSync(join(SCHEMA_DIR, "dictionary.json"), "utf8"),
+) as DictionaryDoc;
+const dictionaryCodes = Object.entries(dictionary.codes)
+  .map(([code, entry]) => ({ code, ...entry }))
+  .sort(
+    (a, b) =>
+      a.source.localeCompare(b.source) || a.code.localeCompare(b.code),
+  );
+
+const profiles = readdirSync(join(SCHEMA_DIR, "profiles"))
+  .filter((file) => file.endsWith(".json"))
+  .sort()
+  .map((file) => ({
+    file,
+    doc: JSON.parse(
+      readFileSync(join(SCHEMA_DIR, "profiles", file), "utf8"),
+    ) as ProfileDoc,
+  }))
+  .sort((a, b) => a.doc.profile.localeCompare(b.doc.profile));
+
+const esc = (value: unknown): string =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const renderCodeList = (items: string[]): string =>
+  items.length
+    ? items.map((item) => `<code>${esc(item)}</code>`).join(" ")
+    : "<em>none</em>";
+
+function resolveLocalRef(
+  ref: string,
+  root: JsonSchema,
+): SchemaProp | undefined {
+  if (!ref.startsWith("#/$defs/")) return undefined;
+  return root.$defs?.[ref.slice("#/$defs/".length)];
+}
+
+function renderType(prop: SchemaProp, root: JsonSchema): string {
+  if (prop.$ref) {
+    const ref = prop.$ref;
+    if (ref.startsWith("#/$defs/")) {
+      const name = ref.slice("#/$defs/".length);
+      const label = name.charAt(0).toUpperCase() + name.slice(1);
+      return `<code>${esc(label)}</code> <span class="type-note">($defs/${esc(name)})</span>`;
+    }
+    const target = targetByFile.get(ref);
+    if (target) {
+      return `<a href="#${esc(target.slug)}">${esc(target.name)}</a> <span class="type-note">(${esc(ref)})</span>`;
+    }
+    return `<a href="/schema/${SCHEMA_VERSION}/${esc(ref)}">${esc(ref)}</a>`;
+  }
+  if (prop.enum) {
+    return prop.enum.map((value) => `<code>${esc(value)}</code>`).join(" · ");
+  }
+  if (prop.const !== undefined) {
+    return `<code>${esc(JSON.stringify(prop.const))}</code>`;
+  }
+  if (Array.isArray(prop.type)) {
+    return prop.type.map((type) => `<code>${esc(type)}</code>`).join(" | ");
+  }
+  if (prop.type === "array") {
+    const item = prop.items
+      ? renderType(prop.items, root)
+      : `<span class="type-note">any</span>`;
+    return `<code>array</code> of ${item}`;
+  }
+  if (prop.type === "object" || prop.properties) return `<code>object</code>`;
+  if (prop.type) return `<code>${esc(prop.type)}</code>`;
+  return `<span class="type-note">any</span>`;
+}
+
+function renderConstraints(prop: SchemaProp, root: JsonSchema): string {
+  const parts: string[] = [];
+  if (prop.pattern) {
+    parts.push(
+      `<span class="constraint">pattern <code>${esc(prop.pattern)}</code></span>`,
+    );
+  }
+  if (prop.format) {
+    parts.push(
+      `<span class="constraint">format <code>${esc(prop.format)}</code></span>`,
+    );
+  }
+  if (prop.minLength !== undefined) {
+    parts.push(
+      `<span class="constraint">minLength <code>${esc(prop.minLength)}</code></span>`,
+    );
+  }
+  if (prop.maxLength !== undefined) {
+    parts.push(
+      `<span class="constraint">maxLength <code>${esc(prop.maxLength)}</code></span>`,
+    );
+  }
+  if (prop.minimum !== undefined) {
+    parts.push(
+      `<span class="constraint">minimum <code>${esc(prop.minimum)}</code></span>`,
+    );
+  }
+  if (prop.maximum !== undefined) {
+    parts.push(
+      `<span class="constraint">maximum <code>${esc(prop.maximum)}</code></span>`,
+    );
+  }
+  if (prop.minItems !== undefined) {
+    parts.push(
+      `<span class="constraint">minItems <code>${esc(prop.minItems)}</code></span>`,
+    );
+  }
+  if (prop.minProperties !== undefined) {
+    parts.push(
+      `<span class="constraint">minProperties <code>${esc(prop.minProperties)}</code></span>`,
+    );
+  }
+  if (prop.additionalProperties === false) {
+    parts.push(`<span class="constraint">additional properties not allowed</span>`);
+  } else if (
+    prop.additionalProperties &&
+    typeof prop.additionalProperties === "object"
+  ) {
+    parts.push(
+      `<span class="constraint">map values ${renderType(prop.additionalProperties, root)}</span>`,
+    );
+  }
+  if (prop.default !== undefined) {
+    parts.push(
+      `<span class="constraint">default <code>${esc(JSON.stringify(prop.default))}</code></span>`,
+    );
+  }
+  return parts.join(" ");
+}
+
+function renderNested(
+  prop: SchemaProp,
+  root: JsonSchema,
+  depth: number,
+): string {
+  if (depth >= 2) return "";
+  const blocks: string[] = [];
+  const addObject = (obj: SchemaProp | undefined) => {
+    if (obj?.properties) {
+      blocks.push(
+        renderPropertyTable(
+          obj.properties,
+          obj.required ?? [],
+          root,
+          depth + 1,
+        ),
+      );
+    }
+  };
+  if (prop.properties) addObject(prop);
+  if (prop.type === "array" && prop.items) {
+    const item = prop.items.$ref
+      ? resolveLocalRef(prop.items.$ref, root)
+      : prop.items;
+    addObject(item);
+  }
+  if (prop.$ref) addObject(resolveLocalRef(prop.$ref, root));
+  if (!blocks.length) return "";
+  return `<details class="nested-props"><summary>Nested properties</summary>${blocks.join("")}</details>`;
+}
+
+function renderPropertyTable(
+  properties: Record<string, SchemaProp>,
+  required: string[],
+  root: JsonSchema,
+  depth: number,
+): string {
+  const rows = Object.entries(properties).map(([name, prop]) => {
+    const isRequired = required.includes(name);
+    const badge = isRequired
+      ? `<span class="presence presence-required">required</span>`
+      : `<span class="presence">optional</span>`;
+    const descParts: string[] = [];
+    if (prop.description) descParts.push(`<p>${esc(prop.description)}</p>`);
+    const constraints = renderConstraints(prop, root);
+    if (constraints) {
+      descParts.push(`<div class="constraints">${constraints}</div>`);
+    }
+    const nested = renderNested(prop, root, depth);
+    if (nested) descParts.push(nested);
+    return `<tr>
+      <td><code>${esc(name)}</code></td>
+      <td>${badge}</td>
+      <td>${renderType(prop, root)}</td>
+      <td>${descParts.join("")}</td>
+    </tr>`;
+  });
+  return `<div class="table-wrap"><table class="data schema-props">
+    <thead><tr><th>Property</th><th>Presence</th><th>Type / values</th><th>Description and constraints</th></tr></thead>
+    <tbody>${rows.join("")}</tbody>
+  </table></div>`;
+}
+
+const requiredOf = (schema: JsonSchema): string[] => schema.required ?? [];
+const optionalOf = (schema: JsonSchema): string[] =>
+  Object.keys(schema.properties ?? {}).filter(
+    (name) => !(schema.required ?? []).includes(name),
+  );
+---
+
+<Base
+  title={`Schema reference — Precono ${schemaVersion}`}
+  description={`Generated reference for the Precono ${schemaVersion} schema: message targets, shared enums, diagnostic-code dictionary and profiles, with canonical schema URLs.`}
+>
+  <section class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Schema reference</p>
+      <h1>Precono schema {schemaVersion}</h1>
+      <p class="lede">
+        Generated at build time from the published
+        <code>/schema/{SCHEMA_VERSION}/</code> JSON documents. Every message
+        target links to its canonical schema URL and to the JSON-LD context
+        <a href="/ns/0.3/context.jsonld"><code>/ns/0.3/context.jsonld</code></a>.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap guide-layout">
+    <div>
+      <section class="guide-section" id="targets">
+        <h2>Targets</h2>
+        <p>
+          The schema documents are served at their canonical identifiers under
+          <a href="/schema/0.3/diagnostic.schema.json"><code>/schema/{SCHEMA_VERSION}/</code></a>.
+          JSON-LD uses the <code>https://precono.org/ns/0.3#</code> namespace:
+          <a href="/ns/0.3/context.jsonld"><code>context.jsonld</code></a>,
+          <a href="/ns/0.3/ontology.jsonld"><code>ontology.jsonld</code></a>,
+          <a href="/ns/0.3/ontology.ttl"><code>ontology.ttl</code></a>.
+        </p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Target</th>
+                <th>Schema file</th>
+                <th>Required properties</th>
+              </tr>
+            </thead>
+            <tbody>
+              {targets.map((target) => (
+                <tr>
+                  <td><a href={`#${target.slug}`}><code>{target.name}</code></a></td>
+                  <td>
+                    <a href={`/schema/${SCHEMA_VERSION}/${target.file}`}>
+                      <code>{target.file}</code>
+                    </a>
+                  </td>
+                  <td set:html={renderCodeList(requiredOf(target.schema))} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {targets.map((target) => (
+        <section class="guide-section schema-target" id={target.slug}>
+          <h2>{target.schema.title ?? target.name}</h2>
+          <p class="schema-meta">
+            <span>
+              Canonical schema:
+              <a href={`/schema/${SCHEMA_VERSION}/${target.file}`}>
+                <code>/schema/{SCHEMA_VERSION}/{target.file}</code>
+              </a>
+            </span>
+            <span>
+              JSON-LD context:
+              <a href="/ns/0.3/context.jsonld">
+                <code>/ns/0.3/context.jsonld</code>
+              </a>
+            </span>
+          </p>
+          {target.schema.description && <p>{target.schema.description}</p>}
+          <p class="schema-facts">
+            <span
+              set:html={`<strong>Required</strong> ${renderCodeList(requiredOf(target.schema))}`}
+            />
+            <span
+              set:html={`<strong>Optional</strong> ${renderCodeList(optionalOf(target.schema))}`}
+            />
+            <span>
+              <strong>Additional properties</strong>
+              {target.schema.additionalProperties === false
+                ? "not allowed"
+                : "allowed"}
+            </span>
+            {typeof target.schema.minProperties === "number" && (
+              <span>
+                <strong>Min properties</strong>{" "}
+                <code>{target.schema.minProperties}</code>
+              </span>
+            )}
+          </p>
+          <Fragment
+            set:html={renderPropertyTable(
+              target.schema.properties ?? {},
+              target.schema.required ?? [],
+              target.schema,
+              0,
+            )}
+          />
+          {target.schema.$defs && (
+            <div class="schema-defs">
+              <h3>Definitions</h3>
+              {Object.entries(target.schema.$defs).map(([name, def]) => (
+                <div class="schema-def">
+                  <p>
+                    <code>{name}</code>
+                    {def.description && <> — {def.description}</>}
+                  </p>
+                  <Fragment
+                    set:html={renderPropertyTable(
+                      def.properties ?? {},
+                      def.required ?? [],
+                      target.schema,
+                      1,
+                    )}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
+
+      <section class="guide-section" id="enums">
+        <h2>Shared enums</h2>
+        <p>
+          Shared vocabularies from
+          <a href={`/schema/${SCHEMA_VERSION}/enums.json`}><code>enums.json</code></a>
+          — the single source of truth for every runtime.
+        </p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Enum</th>
+                <th>Description</th>
+                <th>Values</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sharedEnums.map(([name, def]) => (
+                <tr>
+                  <td><code>{name}</code></td>
+                  <td>{def.description}</td>
+                  <td set:html={renderCodeList(def.values)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="guide-section" id="dictionary">
+        <h2>Diagnostic dictionary</h2>
+        <p>
+          {dictionaryCodes.length} codes from
+          <a href={`/schema/${SCHEMA_VERSION}/dictionary.json`}><code>dictionary.json</code></a>,
+          namespaced by the library that owns them. The dictionary conforms to
+          <a href={`/schema/${SCHEMA_VERSION}/dictionary.schema.json`}><code>dictionary.schema.json</code></a>.
+        </p>
+        <details class="dictionary-details">
+          <summary>Show all {dictionaryCodes.length} codes</summary>
+          <div class="table-wrap dictionary-table">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Source</th>
+                  <th>Default severity</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dictionaryCodes.map((entry) => (
+                  <tr>
+                    <td><code>{entry.code}</code></td>
+                    <td><code>{entry.source}</code></td>
+                    <td>
+                      {entry.default_severity ? (
+                        <code>{entry.default_severity}</code>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td>{entry.summary}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="guide-section" id="profiles">
+        <h2>Profiles</h2>
+        <p>
+          {profiles.length} per-library profile fragments served under
+          <a href={`/schema/${SCHEMA_VERSION}/profiles/acme.json`}><code>/schema/{SCHEMA_VERSION}/profiles/</code></a>,
+          each conforming to <a href={`/schema/${SCHEMA_VERSION}/profile.schema.json`}><code>profile.schema.json</code></a>.
+        </p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Profile</th>
+                <th>Source</th>
+                <th>Description</th>
+                <th>Code prefixes</th>
+                <th>Codes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {profiles.map(({ file, doc }) => (
+                <tr>
+                  <td>
+                    <a href={`/schema/${SCHEMA_VERSION}/profiles/${file}`}>
+                      <code>{doc.profile}</code>
+                    </a>
+                  </td>
+                  <td><code>{doc.source}</code></td>
+                  <td>{doc.description}</td>
+                  <td
+                    set:html={renderCodeList(doc.code_prefixes ?? [])}
+                  />
+                  <td>{doc.codes ? Object.keys(doc.codes).length : 0}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#targets">Targets</a></li>
+        {targets.map((target) => (
+          <li><a href={`#${target.slug}`}>{target.name}</a></li>
+        ))}
+        <li><a href="#enums">Shared enums</a></li>
+        <li><a href="#dictionary">Diagnostic dictionary</a></li>
+        <li><a href="#profiles">Profiles</a></li>
+      </ol>
+    </aside>
+  </div>
+</Base>

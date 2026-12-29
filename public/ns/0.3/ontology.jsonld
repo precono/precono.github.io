@@ -1,0 +1,764 @@
+{
+  "@context": {
+    "@vocab": "https://precono.org/ns/0.3#",
+    "precono": "https://precono.org/ns/0.3#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "https://precono.org/ns/0.3",
+      "@type": "owl:Ontology",
+      "rdfs:label": { "@value": "Precono vocabulary 0.3", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "RDF vocabulary for Precono schema 0.3: diagnostics, locations, channels, log events, stream envelope, policy and the shared enums. Classes and properties are in the namespace https://precono.org/ns/0.3#; enum values are IRIs in the same namespace.",
+        "@language": "en"
+      },
+      "owl:versionInfo": "0.3.0"
+    },
+    {
+      "@id": "precono:Diagnostic",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Diagnostic", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A single diagnostic message (error, warning, info or hint) emitted as API data.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Diagnostics",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Diagnostics", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A collection payload of Diagnostic objects.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Location",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Location", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "An abstract, platform-neutral locator: artifact URI reference, range of positions, pointer and scheme, symbol and context snippet, plus namespaced extension attributes.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Range",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Range", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A half-open range between two positions (start inclusive, end exclusive).",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Position",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Position", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A point in the artifact's text: 0-based Unicode scalar-value offset, or 1-based line and column.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Channel",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Channel", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A declared logging/telemetry channel: dot-namespaced name, minimum emitted level, owning source.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:LogEvent",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono LogEvent", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A telemetry event emitted on a Precono channel.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:RelatedDiagnostic",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono RelatedDiagnostic", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A diagnostic related to another diagnostic: code, optional message and location.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Severity",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Severity", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "Closed vocabulary for Diagnostic.severity: precono:error, precono:warning, precono:info, precono:hint.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Level",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Level", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "Closed vocabulary for Channel.level and LogEvent.level: precono:trace, precono:debug, precono:info, precono:warn, precono:error, precono:fatal.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Status",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Status", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "Closed vocabulary for Diagnostic.status: precono:open, precono:resolved, precono:suppressed.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:schema_version",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "schema_version", "@language": "en" },
+      "rdfs:comment": { "@value": "SemVer of the Precono schema the message conforms to.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:code",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "code", "@language": "en" },
+      "rdfs:comment": { "@value": "Namespaced diagnostic code, e.g. ACME_PARSE_ERROR.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:severity",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "severity", "@language": "en" },
+      "rdfs:comment": { "@value": "Severity of a Diagnostic, an instance of precono:Severity.", "@language": "en" },
+      "rdfs:domain": "precono:Diagnostic",
+      "rdfs:range": "precono:Severity"
+    },
+    {
+      "@id": "precono:message",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "message", "@language": "en" },
+      "rdfs:comment": { "@value": "Human-readable message or event text.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:source",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "source", "@language": "en" },
+      "rdfs:comment": { "@value": "Library that emitted the diagnostic or owns the channel, e.g. acme, globex.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:status",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "status", "@language": "en" },
+      "rdfs:comment": { "@value": "Lifecycle status of a Diagnostic, an instance of precono:Status.", "@language": "en" },
+      "rdfs:domain": "precono:Diagnostic",
+      "rdfs:range": "precono:Status"
+    },
+    {
+      "@id": "precono:location",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "location", "@language": "en" },
+      "rdfs:comment": { "@value": "Where the diagnostic applies.", "@language": "en" },
+      "rdfs:range": "precono:Location"
+    },
+    {
+      "@id": "precono:notes",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "notes", "@language": "en" },
+      "rdfs:comment": { "@value": "Additional free-text notes (an array of strings).", "@language": "en" },
+      "rdfs:domain": "precono:Diagnostic",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:related",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "related", "@language": "en" },
+      "rdfs:comment": { "@value": "Other diagnostics related to this one (an array of RelatedDiagnostic).", "@language": "en" },
+      "rdfs:domain": "precono:Diagnostic",
+      "rdfs:range": "precono:RelatedDiagnostic"
+    },
+    {
+      "@id": "precono:correlation_id",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "correlation_id", "@language": "en" },
+      "rdfs:comment": { "@value": "Opaque identifier shared by diagnostics and log events from one operation.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:metadata",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "metadata", "@language": "en" },
+      "rdfs:comment": { "@value": "Namespaced extension attributes, e.g. acme.record_id, carried as a JSON object.", "@language": "en" },
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:attributes",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "attributes", "@language": "en" },
+      "rdfs:comment": { "@value": "Structured event attributes carried as a JSON object.", "@language": "en" },
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:unmapped",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "unmapped", "@language": "en" },
+      "rdfs:comment": { "@value": "Unknown fields preserved verbatim from a newer emitter.", "@language": "en" },
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:diagnostics",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "diagnostics", "@language": "en" },
+      "rdfs:comment": { "@value": "The diagnostics in a Diagnostics payload (an array of Diagnostic).", "@language": "en" },
+      "rdfs:domain": "precono:Diagnostics",
+      "rdfs:range": "precono:Diagnostic"
+    },
+    {
+      "@id": "precono:artifact",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "artifact", "@language": "en" },
+      "rdfs:comment": { "@value": "RFC 3986 URI reference identifying the unit being analyzed.", "@language": "en" },
+      "rdfs:domain": "precono:Location",
+      "rdfs:range": "xsd:anyURI"
+    },
+    {
+      "@id": "precono:range",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "range", "@language": "en" },
+      "rdfs:comment": { "@value": "Half-open range between two positions in the artifact's text.", "@language": "en" },
+      "rdfs:domain": "precono:Location",
+      "rdfs:range": "precono:Range"
+    },
+    {
+      "@id": "precono:pointer",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "pointer", "@language": "en" },
+      "rdfs:comment": { "@value": "Structural pointer or selector within the artifact, interpreted according to pointer_scheme.", "@language": "en" },
+      "rdfs:domain": "precono:Location",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:pointer_scheme",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "pointer_scheme", "@language": "en" },
+      "rdfs:comment": { "@value": "Name of the scheme for pointer: json-pointer, jsonpath, xpath, css-selector, element-id, symbol, uri-fragment or a profile scheme.", "@language": "en" },
+      "rdfs:domain": "precono:Location",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:symbol",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "symbol", "@language": "en" },
+      "rdfs:comment": { "@value": "Symbolic name the message applies to: a function, rule, type or concept.", "@language": "en" },
+      "rdfs:domain": "precono:Location",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:context",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "context", "@language": "en" },
+      "rdfs:comment": { "@value": "Optional text snippet around the location.", "@language": "en" },
+      "rdfs:domain": "precono:Location",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:start",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "start", "@language": "en" },
+      "rdfs:comment": { "@value": "Start position of a range (inclusive).", "@language": "en" },
+      "rdfs:domain": "precono:Range",
+      "rdfs:range": "precono:Position"
+    },
+    {
+      "@id": "precono:end",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "end", "@language": "en" },
+      "rdfs:comment": { "@value": "End position of a range (exclusive).", "@language": "en" },
+      "rdfs:domain": "precono:Range",
+      "rdfs:range": "precono:Position"
+    },
+    {
+      "@id": "precono:offset",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "offset", "@language": "en" },
+      "rdfs:comment": { "@value": "0-based Unicode scalar-value offset from the start of the artifact's text.", "@language": "en" },
+      "rdfs:domain": "precono:Position",
+      "rdfs:range": "xsd:integer"
+    },
+    {
+      "@id": "precono:line",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "line", "@language": "en" },
+      "rdfs:comment": { "@value": "1-based line number; newline is LF (CRLF and CR normalised to LF).", "@language": "en" },
+      "rdfs:domain": "precono:Position",
+      "rdfs:range": "xsd:integer"
+    },
+    {
+      "@id": "precono:column",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "column", "@language": "en" },
+      "rdfs:comment": { "@value": "1-based column number, counted in Unicode scalar values.", "@language": "en" },
+      "rdfs:domain": "precono:Position",
+      "rdfs:range": "xsd:integer"
+    },
+    {
+      "@id": "precono:name",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "name", "@language": "en" },
+      "rdfs:comment": { "@value": "Dot-namespaced channel name, e.g. globex.compile.", "@language": "en" },
+      "rdfs:domain": "precono:Channel",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:description",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "description", "@language": "en" },
+      "rdfs:comment": { "@value": "Human-readable description.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:level",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "level", "@language": "en" },
+      "rdfs:comment": { "@value": "Level of a Channel or LogEvent, an instance of precono:Level.", "@language": "en" },
+      "rdfs:range": "precono:Level"
+    },
+    {
+      "@id": "precono:timestamp",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "timestamp", "@language": "en" },
+      "rdfs:comment": { "@value": "RFC 3339 timestamp with an offset.", "@language": "en" },
+      "rdfs:domain": "precono:LogEvent",
+      "rdfs:range": "xsd:dateTime"
+    },
+    {
+      "@id": "precono:channel",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "channel", "@language": "en" },
+      "rdfs:comment": { "@value": "Dot-namespaced channel name the event was emitted on.", "@language": "en" },
+      "rdfs:domain": "precono:LogEvent",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:error",
+      "@type": ["precono:Severity", "precono:Level"],
+      "rdfs:label": "error"
+    },
+    {
+      "@id": "precono:warning",
+      "@type": "precono:Severity",
+      "rdfs:label": "warning"
+    },
+    {
+      "@id": "precono:info",
+      "@type": ["precono:Severity", "precono:Level"],
+      "rdfs:label": "info"
+    },
+    {
+      "@id": "precono:hint",
+      "@type": "precono:Severity",
+      "rdfs:label": "hint"
+    },
+    {
+      "@id": "precono:trace",
+      "@type": "precono:Level",
+      "rdfs:label": "trace"
+    },
+    {
+      "@id": "precono:debug",
+      "@type": "precono:Level",
+      "rdfs:label": "debug"
+    },
+    {
+      "@id": "precono:warn",
+      "@type": "precono:Level",
+      "rdfs:label": "warn"
+    },
+    {
+      "@id": "precono:fatal",
+      "@type": "precono:Level",
+      "rdfs:label": "fatal"
+    },
+    {
+      "@id": "precono:open",
+      "@type": "precono:Status",
+      "rdfs:label": "open"
+    },
+    {
+      "@id": "precono:resolved",
+      "@type": "precono:Status",
+      "rdfs:label": "resolved"
+    },
+    {
+      "@id": "precono:suppressed",
+      "@type": "precono:Status",
+      "rdfs:label": "suppressed"
+    },
+    {
+      "@id": "precono:StreamEnvelope",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono StreamEnvelope", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "One record of a Precono JSONL stream: stream position, process and correlation metadata around a message.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Fix",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Fix", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A machine-applicable remediation for a diagnostic: applicability, confidence, rationale, edits and links.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:FixEdit",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono FixEdit", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A single machine-applicable edit: a Location and an optional replacement.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Provenance",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Provenance", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "Provenance of a diagnostic set: producing tool, schema version and input digest.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Policy",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Policy", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "A portable model-aware policy document: filter, routing, escalations, suppressions, sampling and budget.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Classification",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Classification", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "Closed vocabulary for classification labels: precono:public, precono:internal, precono:private, precono:secret.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:Applicability",
+      "@type": "owl:Class",
+      "rdfs:label": { "@value": "Precono Applicability", "@language": "en" },
+      "rdfs:comment": {
+        "@value": "Closed vocabulary for fix applicability: precono:safe, precono:unsafe, precono:manual.",
+        "@language": "en"
+      }
+    },
+    {
+      "@id": "precono:classification",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "classification", "@language": "en" },
+      "rdfs:comment": { "@value": "Data classification label of a message, channel, attribute or extension declaration.", "@language": "en" },
+      "rdfs:range": "precono:Classification"
+    },
+    {
+      "@id": "precono:applicability",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "applicability", "@language": "en" },
+      "rdfs:comment": { "@value": "Applicability of a fix: safe, unsafe or manual.", "@language": "en" },
+      "rdfs:domain": "precono:Fix",
+      "rdfs:range": "precono:Applicability"
+    },
+    {
+      "@id": "precono:fix",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "fix", "@language": "en" },
+      "rdfs:comment": { "@value": "Machine-applicable remediation for a Diagnostic.", "@language": "en" },
+      "rdfs:domain": "precono:Diagnostic",
+      "rdfs:range": "precono:Fix"
+    },
+    {
+      "@id": "precono:confidence",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "confidence", "@language": "en" },
+      "rdfs:comment": { "@value": "Confidence in a fix, in [0, 1].", "@language": "en" },
+      "rdfs:domain": "precono:Fix",
+      "rdfs:range": "xsd:decimal"
+    },
+    {
+      "@id": "precono:rationale",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "rationale", "@language": "en" },
+      "rdfs:comment": { "@value": "Why a fix applies.", "@language": "en" },
+      "rdfs:domain": "precono:Fix",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:edits",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "edits", "@language": "en" },
+      "rdfs:comment": { "@value": "Machine-applicable edits of a fix (an array of FixEdit).", "@language": "en" },
+      "rdfs:domain": "precono:Fix",
+      "rdfs:range": "precono:FixEdit"
+    },
+    {
+      "@id": "precono:replacement",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "replacement", "@language": "en" },
+      "rdfs:comment": { "@value": "Replacement text for an edit; absent means deletion.", "@language": "en" },
+      "rdfs:domain": "precono:FixEdit",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:links",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "links", "@language": "en" },
+      "rdfs:comment": { "@value": "Documentation links for a fix (an array of URI references).", "@language": "en" },
+      "rdfs:domain": "precono:Fix",
+      "rdfs:range": "xsd:anyURI"
+    },
+    {
+      "@id": "precono:deprecated",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "deprecated", "@language": "en" },
+      "rdfs:comment": { "@value": "Marks a code entry as deprecated.", "@language": "en" },
+      "rdfs:range": "xsd:boolean"
+    },
+    {
+      "@id": "precono:aliases",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "aliases", "@language": "en" },
+      "rdfs:comment": { "@value": "Former codes accepted as aliases of a code (an array of strings).", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:signature",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "signature", "@language": "en" },
+      "rdfs:comment": { "@value": "Detached signature over the canonical JSON digest of a profile.", "@language": "en" },
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:provenance",
+      "@type": "owl:ObjectProperty",
+      "rdfs:label": { "@value": "provenance", "@language": "en" },
+      "rdfs:comment": { "@value": "Provenance of a diagnostic set.", "@language": "en" },
+      "rdfs:domain": "precono:Diagnostics",
+      "rdfs:range": "precono:Provenance"
+    },
+    {
+      "@id": "precono:tool",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "tool", "@language": "en" },
+      "rdfs:comment": { "@value": "Producing tool of a diagnostic set (name and optional version) as a JSON object.", "@language": "en" },
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:input_digest",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "input_digest", "@language": "en" },
+      "rdfs:comment": { "@value": "Digest of the input a diagnostic set was produced from, as a JSON object.", "@language": "en" },
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:produced_at",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "produced_at", "@language": "en" },
+      "rdfs:comment": { "@value": "RFC 3339 timestamp when a diagnostic set was produced.", "@language": "en" },
+      "rdfs:range": "xsd:dateTime"
+    },
+    {
+      "@id": "precono:seq",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "seq", "@language": "en" },
+      "rdfs:comment": { "@value": "0-based sequence number of a stream envelope.", "@language": "en" },
+      "rdfs:domain": "precono:StreamEnvelope",
+      "rdfs:range": "xsd:integer"
+    },
+    {
+      "@id": "precono:process",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "process", "@language": "en" },
+      "rdfs:comment": { "@value": "Process that emitted a stream envelope (pid, runtime, command) as a JSON object.", "@language": "en" },
+      "rdfs:domain": "precono:StreamEnvelope",
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:pid",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "pid", "@language": "en" },
+      "rdfs:comment": { "@value": "Process id.", "@language": "en" },
+      "rdfs:range": "xsd:integer"
+    },
+    {
+      "@id": "precono:runtime",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "runtime", "@language": "en" },
+      "rdfs:comment": { "@value": "Runtime name of the emitting process.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:command",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "command", "@language": "en" },
+      "rdfs:comment": { "@value": "Command line of the emitting process.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:algorithm",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "algorithm", "@language": "en" },
+      "rdfs:comment": { "@value": "Algorithm name, e.g. sha256 or ed25519.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:keyid",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "keyid", "@language": "en" },
+      "rdfs:comment": { "@value": "Key identifier of a signing key.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:value",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "value", "@language": "en" },
+      "rdfs:comment": { "@value": "Value of a digest or signature.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:filter",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "filter", "@language": "en" },
+      "rdfs:comment": { "@value": "Filter expression of a policy: comma-separated selector=level rules.", "@language": "en" },
+      "rdfs:domain": "precono:Policy",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:routing",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "routing", "@language": "en" },
+      "rdfs:comment": { "@value": "Routing expression of a policy: comma-separated selector=>sink rules.", "@language": "en" },
+      "rdfs:domain": "precono:Policy",
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:escalations",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "escalations", "@language": "en" },
+      "rdfs:comment": { "@value": "Severity escalation rules of a policy.", "@language": "en" },
+      "rdfs:domain": "precono:Policy",
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:suppressions",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "suppressions", "@language": "en" },
+      "rdfs:comment": { "@value": "Suppression rules of a policy (selector, owner, expiry).", "@language": "en" },
+      "rdfs:domain": "precono:Policy",
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:sampling",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "sampling", "@language": "en" },
+      "rdfs:comment": { "@value": "Sampling rule of a policy.", "@language": "en" },
+      "rdfs:domain": "precono:Policy",
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:budget",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "budget", "@language": "en" },
+      "rdfs:comment": { "@value": "Per-run emission budget of a policy.", "@language": "en" },
+      "rdfs:domain": "precono:Policy",
+      "rdfs:range": "rdf:JSON"
+    },
+    {
+      "@id": "precono:selector",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "selector", "@language": "en" },
+      "rdfs:comment": { "@value": "Namespace selector of a policy rule.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:owner",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "owner", "@language": "en" },
+      "rdfs:comment": { "@value": "Owner of a suppression rule.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:expires",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "expires", "@language": "en" },
+      "rdfs:comment": { "@value": "RFC 3339 timestamp when a suppression expires.", "@language": "en" },
+      "rdfs:range": "xsd:dateTime"
+    },
+    {
+      "@id": "precono:rate",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "rate", "@language": "en" },
+      "rdfs:comment": { "@value": "Sampling rate in [0, 1].", "@language": "en" },
+      "rdfs:range": "xsd:decimal"
+    },
+    {
+      "@id": "precono:max",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "max", "@language": "en" },
+      "rdfs:comment": { "@value": "Maximum count.", "@language": "en" },
+      "rdfs:range": "xsd:integer"
+    },
+    {
+      "@id": "precono:reason",
+      "@type": "owl:DatatypeProperty",
+      "rdfs:label": { "@value": "reason", "@language": "en" },
+      "rdfs:comment": { "@value": "Reason text of a suppression rule.", "@language": "en" },
+      "rdfs:range": "xsd:string"
+    },
+    {
+      "@id": "precono:public",
+      "@type": "precono:Classification",
+      "rdfs:label": "public"
+    },
+    {
+      "@id": "precono:internal",
+      "@type": "precono:Classification",
+      "rdfs:label": "internal"
+    },
+    {
+      "@id": "precono:private",
+      "@type": "precono:Classification",
+      "rdfs:label": "private"
+    },
+    {
+      "@id": "precono:secret",
+      "@type": "precono:Classification",
+      "rdfs:label": "secret"
+    },
+    {
+      "@id": "precono:safe",
+      "@type": "precono:Applicability",
+      "rdfs:label": "safe"
+    },
+    {
+      "@id": "precono:unsafe",
+      "@type": "precono:Applicability",
+      "rdfs:label": "unsafe"
+    },
+    {
+      "@id": "precono:manual",
+      "@type": "precono:Applicability",
+      "rdfs:label": "manual"
+    }
+  ]
+}

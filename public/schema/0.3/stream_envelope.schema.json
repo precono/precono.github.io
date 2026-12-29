@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://precono.org/schema/0.3/stream_envelope.schema.json",
+  "title": "Precono StreamEnvelope",
+  "description": "One record of a Precono JSONL stream: stream position, process and correlation metadata around a message (Diagnostic, Channel, LogEvent or Diagnostics).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "message"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "default": "0.3.0",
+      "description": "SemVer of the Precono schema this envelope conforms to. Optional on input; runtimes materialise the default."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "0-based sequence number of this record in the stream."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with an offset, e.g. 2026-12-29T02:00:00Z."
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque identifier shared by all records of one operation."
+    },
+    "process": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Process that emitted the record.",
+      "properties": {
+        "pid": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Process id."
+        },
+        "runtime": {
+          "type": "string",
+          "description": "Runtime name, e.g. ruby, rust, python, node."
+        },
+        "command": {
+          "type": "string",
+          "description": "Command line of the emitting process."
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "description": "The wrapped message: a Diagnostic, Channel, LogEvent or Diagnostics object."
+    },
+    "unmapped": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Unknown fields preserved verbatim from a newer emitter. Runtimes merge parsed unknown top-level fields into this map and write its entries back as top-level fields on serialization."
+    },
+    "@context": {
+      "type": [
+        "string",
+        "object",
+        "array"
+      ],
+      "description": "JSON-LD context: a URI reference, an inline context object, or an array of contexts (e.g. https://precono.org/ns/0.3/context.jsonld). Accepted as a JSON-LD keyword."
+    },
+    "@type": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "description": "JSON-LD type of this object, e.g. precono:StreamEnvelope (expanding to https://precono.org/ns/0.3#StreamEnvelope). Accepted as a JSON-LD keyword."
+    },
+    "@id": {
+      "type": "string",
+      "description": "JSON-LD node identifier (an IRI). Accepted as a JSON-LD keyword."
+    }
+  }
+}

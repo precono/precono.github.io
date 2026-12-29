@@ -1,0 +1,59 @@
+{
+  "profile": "example",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "example",
+  "description": "Illustrative profile fragment showing every feature a library profile may declare: source value, code prefixes, code dictionary entries, namespaced extension attributes, channels, and a JSON-LD context fragment for those extensions.",
+  "code_prefixes": [
+    "EXAMPLE_"
+  ],
+  "codes": {
+    "EXAMPLE_NOTICE": {
+      "source": "example",
+      "default_severity": "info",
+      "summary": "A generic informational diagnostic emitted by the example library.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "EXAMPLE_INPUT_INVALID": {
+      "source": "example",
+      "default_severity": "error",
+      "summary": "The example library rejected its input.",
+      "doc_url": "https://www.precono.org/docs/"
+    }
+  },
+  "extensions": {
+    "example.run_id": {
+      "type": "string",
+      "description": "Opaque identifier of the run that produced the message.",
+      "applies_to": [
+        "Diagnostic",
+        "LogEvent"
+      ]
+    },
+    "example.step": {
+      "type": "integer",
+      "description": "1-based step number within the run.",
+      "applies_to": [
+        "Diagnostic"
+      ]
+    }
+  },
+  "context": {
+    "example.run_id": "https://precono.org/ns/example#run_id",
+    "example.step": "https://precono.org/ns/example#step"
+  },
+  "channels": [
+    {
+      "name": "example.workflow",
+      "level": "info",
+      "source": "example",
+      "description": "High-level workflow progress."
+    },
+    {
+      "name": "example.workflow.debug",
+      "level": "debug",
+      "source": "example",
+      "description": "Detailed per-step workflow telemetry."
+    }
+  ]
+}

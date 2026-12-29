@@ -1,0 +1,133 @@
+{
+  "profile": "globex",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "globex",
+  "description": "Globex — a sample document-pipeline profile: compilation, structure validation and rendering.",
+  "code_prefixes": [
+    "GLOBEX_",
+    "DOC_",
+    "VALIDATE_",
+    "TEMPLATE_"
+  ],
+  "codes": {
+    "GLOBEX_DOCUMENT_NOT_FOUND": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The requested document source file does not exist.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOBEX_COMPILE_ERROR": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document failed to compile.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOBEX_UNSUPPORTED_PROFILE": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The requested document profile is not installed or not recognized.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "GLOBEX_DEPRECATED_OPTION": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A configuration option is deprecated.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "DOC_MISSING_TITLE": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document is missing its title.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "DOC_XREF_UNRESOLVED": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A cross-reference target could not be resolved.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "DOC_INVALID_DATE": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A date value does not conform to the required date format.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "VALIDATE_XREF_UNRESOLVED": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "The structure validator found an unresolved cross-reference.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "VALIDATE_BIBDATA_MISSING": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document has no bibliographic metadata block.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "VALIDATE_DUPLICATE_ANCHOR": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "An element identifier is used more than once.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "TEMPLATE_HEADER_INVALID": {
+      "source": "globex",
+      "default_severity": "error",
+      "summary": "The document header block is missing or malformed.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "TEMPLATE_NORMATIVE_REF_MISSING": {
+      "source": "globex",
+      "default_severity": "warning",
+      "summary": "A normative reference required by the template is missing.",
+      "doc_url": "https://www.precono.org/docs/"
+    }
+  },
+  "extensions": {
+    "globex.document_type": {
+      "type": "string",
+      "description": "Document type, e.g. article, standard, report.",
+      "applies_to": [
+        "Diagnostic",
+        "LogEvent"
+      ]
+    },
+    "globex.profile": {
+      "type": "string",
+      "description": "Document profile name, e.g. docs, web, print.",
+      "applies_to": [
+        "Diagnostic",
+        "LogEvent"
+      ]
+    },
+    "globex.document_id": {
+      "type": "string",
+      "description": "Stable identifier of the document being processed.",
+      "applies_to": [
+        "Diagnostic",
+        "LogEvent"
+      ]
+    }
+  },
+  "channels": [
+    {
+      "name": "globex.compile",
+      "level": "info",
+      "source": "globex",
+      "description": "Document compile pipeline progress."
+    },
+    {
+      "name": "globex.validate",
+      "level": "info",
+      "source": "globex",
+      "description": "Structure validation of documents."
+    },
+    {
+      "name": "globex.render",
+      "level": "info",
+      "source": "globex",
+      "description": "Output rendering."
+    }
+  ]
+}
