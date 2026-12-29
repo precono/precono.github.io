@@ -18,12 +18,12 @@ import Base from "../layouts/Base.astro";
             <a class="button button-quiet" href="/docs/">Read the specification</a>
           </div>
           <p class="announcement">
-            <strong>Precono 0.1.0 is out.</strong>
-            Schema, conformance testsuite and four runtimes.
-            <a href="/blog/">Read the announcement</a>
+            <strong>Precono 0.3.0 is out.</strong>
+            Schema 0.3.0, 371 conformance cases and four installable runtimes.
+            <a href="/blog/2026-12-30-precono-0-3-0/">Read the release notes</a>
           </p>
           <p class="hero-meta">
-            <span>Schema <code>0.1.0</code></span>
+            <span>Schema <code>0.3.0</code></span>
             <span>MIT licensed</span>
             <span>Rust · Ruby · Python · TypeScript</span>
           </p>
@@ -32,14 +32,17 @@ import Base from "../layouts/Base.astro";
         <aside class="hero-card" aria-label="Example diagnostic">
           <div class="card-chrome"><span></span><span></span><span></span><em>diagnostic.json</em></div>
 <pre><code>&#123;
-  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"0.3.0"</span>,
   <span class="k">"code"</span>: <span class="s">"VALIDATE_XREF_UNRESOLVED"</span>,
   <span class="k">"severity"</span>: <span class="s">"warning"</span>,
   <span class="k">"message"</span>: <span class="s">"Unresolved cross-reference to '#clause-5'."</span>,
   <span class="k">"source"</span>: <span class="s">"globex"</span>,
   <span class="k">"location"</span>: &#123;
-    <span class="k">"document"</span>: <span class="s">"sources/doc-12345.adoc"</span>,
-    <span class="k">"line"</span>: <span class="n">42</span>, <span class="k">"column"</span>: <span class="n">3</span>
+    <span class="k">"artifact"</span>: <span class="s">"sources/doc-12345.adoc"</span>,
+    <span class="k">"range"</span>: &#123;
+      <span class="k">"start"</span>: &#123; <span class="k">"line"</span>: <span class="n">42</span>, <span class="k">"column"</span>: <span class="n">3</span> &#125;,
+      <span class="k">"end"</span>: &#123; <span class="k">"line"</span>: <span class="n">42</span>, <span class="k">"column"</span>: <span class="n">10</span> &#125;
+    &#125;
   &#125;,
   <span class="k">"metadata"</span>: &#123; <span class="k">"globex.document_type"</span>: <span class="s">"article"</span> &#125;
 &#125;</code></pre>
@@ -65,7 +68,7 @@ import Base from "../layouts/Base.astro";
               <span class="panel-note">severity · code · location</span>
             </header>
 <pre><code>&#123;
-  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"0.3.0"</span>,
   <span class="k">"code"</span>: <span class="s">"ACME_PARSE_ERROR"</span>,
   <span class="k">"severity"</span>: <span class="s">"error"</span>,
   <span class="k">"message"</span>: <span class="s">"Unexpected token at line 1"</span>,
@@ -75,8 +78,8 @@ import Base from "../layouts/Base.astro";
 &#125;</code></pre>
             <ul class="chips">
               <li>code</li><li>severity</li><li>message</li><li>source</li>
-              <li>location</li><li>notes</li><li>related</li>
-              <li>correlation_id</li><li>metadata</li><li>unmapped</li>
+              <li>classification</li><li>location</li><li>notes</li><li>related</li>
+              <li>fix</li><li>correlation_id</li><li>metadata</li><li>unmapped</li>
             </ul>
           </article>
 
@@ -86,7 +89,7 @@ import Base from "../layouts/Base.astro";
               <span class="panel-note">channel · level · timestamp</span>
             </header>
 <pre><code>&#123;
-  <span class="k">"schema_version"</span>: <span class="s">"0.1.0"</span>,
+  <span class="k">"schema_version"</span>: <span class="s">"0.3.0"</span>,
   <span class="k">"timestamp"</span>: <span class="s">"2026-12-29T02:00:00Z"</span>,
   <span class="k">"channel"</span>: <span class="s">"globex.compile"</span>,
   <span class="k">"level"</span>: <span class="s">"info"</span>,
@@ -96,7 +99,7 @@ import Base from "../layouts/Base.astro";
             <ul class="chips">
               <li>name</li><li>level</li><li>source</li>
               <li>timestamp</li><li>message</li><li>attributes</li>
-              <li>correlation_id</li><li>unmapped</li>
+              <li>classification</li><li>correlation_id</li><li>unmapped</li>
             </ul>
           </article>
         </div>
@@ -125,9 +128,77 @@ import Base from "../layouts/Base.astro";
       </div>
     </section>
 
-    <section class="band band-alt" id="architecture">
+    <section class="band band-alt" id="features">
       <div class="wrap">
-        <p class="section-eyebrow"><span>02</span> Single source of truth</p>
+        <p class="section-eyebrow"><span>02</span> Actionable contract</p>
+        <h2>More than a message shape.</h2>
+        <p class="section-intro">
+          Schema 0.3.0 turns diagnostics into an actionable, governable stream:
+          fixes, classification, provenance, policy and projections — all
+          schema-driven, all pinned by the shared conformance vectors.
+        </p>
+
+        <div class="card-grid-3">
+          <article class="project-card">
+            <span class="project-lang">fix</span>
+            <h3>Actionable fixes</h3>
+            <p>A diagnostic can carry a structured <code>fix</code>: applicability
+            (<code>safe</code>, <code>unsafe</code>, <code>manual</code>),
+            confidence, rationale, replacement edits and links.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">classification</span>
+            <h3>Data classification</h3>
+            <p>Diagnostics, channels and log events declare
+            <code>public</code>, <code>internal</code>, <code>private</code> or
+            <code>secret</code>, so sinks and redaction can be restricted by
+            sensitivity.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">profiles</span>
+            <h3>Code lifecycle &amp; signed profiles</h3>
+            <p>Codes carry <code>deprecated</code>, <code>replacement</code> and
+            <code>aliases</code>; profiles can be signed with Ed25519 and verified
+            against their <code>profile_digest</code>.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">stream_envelope · policy</span>
+            <h3>Streams and policy</h3>
+            <p>JSONL stream envelopes wrap messages with sequence, correlation
+            and process metadata. A policy drives filtering, severity escalation,
+            suppressions, sampling, routing and a run-wide budget.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">provenance</span>
+            <h3>Provenance &amp; content keys</h3>
+            <p>Diagnostics collections carry tool provenance and input digests;
+            every diagnostic has a stable content key for baselines, deltas and
+            in-toto attestations.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">projections</span>
+            <h3>Projections, one model</h3>
+            <p>SARIF 2.1.0, LSP diagnostics, LSP code actions and OTLP logs are
+            deterministic projections of the neutral model, pinned by golden
+            vectors; canonical JSON is RFC 8785 (JCS).</p>
+          </article>
+        </div>
+
+        <p class="post-meta" style="margin-top: 2rem;">
+          Every runtime ships a <code>precono</code> CLI:
+          <code>validate</code>, <code>canonicalize</code>,
+          <code>collect --merge</code>, <code>schema [NAME]</code> and
+          <code>version</code>. Rust adds <code>preconod --policy FILE</code>
+          with text, JSONL, SARIF, OTLP and <code>otlp-http://</code> sinks;
+          TypeScript adds the <code>precono/browser</code> entry with an embedded
+          schema and no Node built-ins.
+        </p>
+      </div>
+    </section>
+
+    <section class="band" id="architecture">
+      <div class="wrap">
+        <p class="section-eyebrow"><span>03</span> Single source of truth</p>
         <h2>Libraries declare.<br>The host aggregates.</h2>
         <p class="section-intro">
           Codes, attributes and channel names are owned by many libraries with
@@ -148,8 +219,9 @@ import Base from "../layouts/Base.astro";
             <span class="project-lang">precono-testsuite</span>
             <h3>One testsuite</h3>
             <p>Cross-runtime JSON vectors — valid, invalid, round-trip,
-            unmapped, enums, profiles. Every runtime passes the same cases.</p>
-            <span class="project-foot">137 cases · schema 0.1.0</span>
+            unmapped, enums, profiles, JSON-LD, canonical, projections, derived,
+            policy and streams. Every runtime passes the same cases.</p>
+            <span class="project-foot">371 cases · schema 0.3.0</span>
           </article>
           <article class="project-card">
             <span class="project-lang">runtimes</span>
@@ -187,32 +259,32 @@ import Base from "../layouts/Base.astro";
 
     <section class="band" id="software">
       <div class="wrap">
-        <p class="section-eyebrow"><span>03</span> Software</p>
+        <p class="section-eyebrow"><span>04</span> Software</p>
         <h2>Same vectors,<br>every language.</h2>
 
         <div class="projects-grid">
           <a class="project-card" href="https://github.com/precono/precono-rs">
             <span class="project-lang">Rust</span>
             <h3>precono-rs</h3>
-            <p>Schema-driven engine crate: serde models, embedded JSON Schema validation, profile lint and registry.</p>
+            <p>Schema-driven engine crate: serde models, embedded JSON Schema validation, profile lint and registry, plus the <code>preconod</code> local aggregator with policy evaluation and OTLP/HTTP export.</p>
             <span class="project-foot">crate <code>precono</code> · MIT</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-ruby">
             <span class="project-lang">Ruby</span>
             <h3>precono-ruby</h3>
-            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable. Stdlib only.</p>
+            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable, with the <code>precono</code> CLI. Stdlib only.</p>
             <span class="project-foot">gem <code>precono</code> · Ruby ≥ 3.2</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-python">
             <span class="project-lang">Python</span>
             <h3>precono-python</h3>
-            <p>Frozen dataclasses, stdlib validation loaded from the schema submodule, pytest conformance suite.</p>
+            <p>Frozen dataclasses, stdlib validation loaded from the schema submodule, <code>precono</code> CLI and pytest conformance suite.</p>
             <span class="project-foot">package <code>precono</code> · stdlib only</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-ts">
             <span class="project-lang">TypeScript</span>
             <h3>precono-ts</h3>
-            <p>Typed models and <code>parse*</code> / <code>*ToJson</code> functions; <code>node --test</code> conformance suite.</p>
+            <p>Typed models and <code>parse*</code> / <code>*ToJson</code> functions, <code>precono</code> CLI and the <code>precono/browser</code> entry with an embedded schema.</p>
             <span class="project-foot">npm <code>precono</code> · ESM · Node ≥ 22</span>
           </a>
         </div>
@@ -221,7 +293,7 @@ import Base from "../layouts/Base.astro";
 
     <section class="band band-alt" id="principles">
       <div class="wrap">
-        <p class="section-eyebrow"><span>04</span> Principles</p>
+        <p class="section-eyebrow"><span>05</span> Principles</p>
         <h2>What the contract promises.</h2>
 
         <ol class="principles">
