@@ -1,0 +1,369 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Playground — Precono"
+  description="Validate, canonicalize, migrate and fix Precono JSON documents in your browser with precono/browser — no install required."
+>
+  <section class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Playground</p>
+      <h1>Try Precono in your browser.</h1>
+      <p class="lede">
+        Validate, canonicalize, migrate, apply safe fixes, import SARIF and
+        render agent context — all client-side with the
+        <code>precono/browser</code> TypeScript entry. Nothing leaves your
+        browser.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="playground" aria-label="Precono playground">
+      <div class="playground-toolbar">
+        <span class="playground-version" id="playground-version">precono</span>
+        <div class="playground-samples">
+          <button type="button" class="button button-quiet" data-action="sample-document">Document sample</button>
+          <button type="button" class="button button-quiet" data-action="sample-sarif">SARIF sample</button>
+        </div>
+      </div>
+
+      <div class="playground-grid">
+        <div class="playground-pane">
+          <label for="playground-document">Document (JSON)</label>
+          <textarea
+            id="playground-document"
+            class="playground-input"
+            spellcheck="false"
+            autocomplete="off"
+            rows="16"
+          ></textarea>
+
+          <label for="playground-sources">Sources (JSON map of artifact to text, used by Apply fixes)</label>
+          <textarea
+            id="playground-sources"
+            class="playground-input playground-input-small"
+            spellcheck="false"
+            autocomplete="off"
+            rows="3"
+          ></textarea>
+
+          <div class="playground-options">
+            <label>
+              <input type="checkbox" id="playground-unsafe" />
+              Include unsafe fixes
+            </label>
+            <label>
+              CI format
+              <select id="playground-ci-format">
+                <option value="github_annotations">GitHub annotations</option>
+                <option value="junit">JUnit XML</option>
+                <option value="checkstyle">Checkstyle XML</option>
+                <option value="codeclimate">Code Climate JSON</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="playground-actions" role="group" aria-label="Playground actions">
+            <button type="button" class="button button-primary" data-action="validate">Validate</button>
+            <button type="button" class="button button-quiet" data-action="canonicalize">Canonicalize</button>
+            <button type="button" class="button button-quiet" data-action="migrate">Migrate</button>
+            <button type="button" class="button button-quiet" data-action="fix">Apply fixes</button>
+            <button type="button" class="button button-quiet" data-action="agent">Agent context</button>
+            <button type="button" class="button button-quiet" data-action="ci">CI output</button>
+            <button type="button" class="button button-quiet" data-action="sarif">Import SARIF</button>
+          </div>
+        </div>
+
+        <div class="playground-pane">
+          <div class="playground-output-head">
+            <label for="playground-output">Result</label>
+            <button type="button" class="button button-quiet" data-action="copy">Copy</button>
+          </div>
+          <pre id="playground-output" class="playground-output" aria-live="polite"></pre>
+          <p id="playground-status" class="playground-status" role="status"></p>
+        </div>
+      </div>
+
+      <noscript>
+        <p>Enable JavaScript to use the interactive playground. The CLI and MCP server work without a browser.</p>
+      </noscript>
+    </section>
+  </div>
+
+  <script>
+    import {
+      SCHEMA_VERSION,
+      VERSION,
+      applyFixes,
+      canonicalJson,
+      fromSarif,
+      migrate,
+      toAgentContext,
+      toCheckstyle,
+      toCodeclimate,
+      toGithubAnnotations,
+      toJunit,
+      validate,
+      validateProfile,
+    } from "precono/browser";
+
+    const documentInput = document.getElementById("playground-document");
+    const sourcesInput = document.getElementById("playground-sources");
+    const unsafeInput = document.getElementById("playground-unsafe");
+    const formatSelect = document.getElementById("playground-ci-format");
+    const output = document.getElementById("playground-output");
+    const statusLine = document.getElementById("playground-status");
+    document.getElementById("playground-version").textContent =
+      `precono ${VERSION} · schema ${SCHEMA_VERSION}`;
+
+    const sampleDocument = {
+      schema_version: "0.3.0",
+      diagnostics: [
+        {
+          code: "ACME_PARSE_ERROR",
+          severity: "error",
+          message: "Unexpected token 'foo' at line 1.",
+          source: "acme",
+          location: {
+            artifact: "a.txt",
+            range: {
+              start: { line: 1, column: 1 },
+              end: { line: 1, column: 4 },
+            },
+          },
+          fix: {
+            applicability: "safe",
+            rationale: "Replace the token with 'bar'.",
+            edits: [
+              {
+                location: {
+                  artifact: "a.txt",
+                  range: {
+                    start: { offset: 0 },
+                    end: { offset: 3 },
+                  },
+                },
+                replacement: "bar",
+              },
+            ],
+          },
+        },
+      ],
+    };
+
+    const sampleSources = { "a.txt": "foo world" };
+
+    const sampleSarif = {
+      version: "2.1.0",
+      runs: [
+        {
+          tool: { driver: { name: "ESLint", version: "9.0.0" } },
+          results: [
+            {
+              ruleId: "no-unused-vars",
+              level: "error",
+              message: { text: "Unused variable 'x'." },
+              locations: [
+                {
+                  physicalLocation: {
+                    artifactLocation: { uri: "src/a.js" },
+                    region: {
+                      startLine: 3,
+                      startColumn: 5,
+                      endLine: 3,
+                      endColumn: 12,
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const envelopeExcluded = ["diagnostics", "code", "severity", "name", "level", "source"];
+    const policyKeys = ["filter", "routing", "escalations", "suppressions", "sampling", "budget"];
+
+    function detectDocumentTarget(value) {
+      if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+      if (
+        value.message &&
+        typeof value.message === "object" &&
+        !Array.isArray(value.message) &&
+        !envelopeExcluded.some((key) => key in value)
+      ) {
+        return "stream_envelope";
+      }
+      if ("diagnostics" in value) return "diagnostics";
+      if ("severity" in value || "code" in value) return "diagnostic";
+      if ("channel" in value || "timestamp" in value) return "log_event";
+      if ("name" in value || ("level" in value && "source" in value)) return "channel";
+      if ("tool" in value || "input_digest" in value) return "provenance";
+      if (policyKeys.some((key) => key in value)) return "policy";
+      if ("profile" in value && "source" in value) return "profile";
+      return null;
+    }
+
+    function extractDiagnostics(value) {
+      if (value === null || typeof value !== "object") return [];
+      if (Array.isArray(value.diagnostics)) return value.diagnostics;
+      if (("severity" in value || "code" in value) && "message" in value) return [value];
+      if (
+        value.message &&
+        typeof value.message === "object" &&
+        !Array.isArray(value.message) &&
+        !envelopeExcluded.some((key) => key in value)
+      ) {
+        return extractDiagnostics(value.message);
+      }
+      return [];
+    }
+
+    function parseDocument() {
+      try {
+        return JSON.parse(documentInput.value);
+      } catch (error) {
+        throw new Error(`Document is not valid JSON: ${error.message}`);
+      }
+    }
+
+    function parseSources() {
+      let parsed;
+      try {
+        parsed = JSON.parse(sourcesInput.value || "{}");
+      } catch (error) {
+        throw new Error(`Sources is not valid JSON: ${error.message}`);
+      }
+      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Sources must be a JSON object mapping artifact paths to text.");
+      }
+      for (const [key, value] of Object.entries(parsed)) {
+        if (typeof value !== "string") {
+          throw new Error(`Source ${JSON.stringify(key)} must be a string.`);
+        }
+      }
+      return parsed;
+    }
+
+    function show(text, status) {
+      output.textContent = text;
+      statusLine.textContent = status;
+    }
+
+    function handle(action) {
+      switch (action) {
+        case "sample-document":
+          documentInput.value = JSON.stringify(sampleDocument, null, 2);
+          sourcesInput.value = JSON.stringify(sampleSources, null, 2);
+          show("", "Loaded the Precono document sample.");
+          return;
+        case "sample-sarif":
+          documentInput.value = JSON.stringify(sampleSarif, null, 2);
+          sourcesInput.value = "{}";
+          show("", "Loaded the SARIF sample — choose Import SARIF.");
+          return;
+        case "copy":
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(output.textContent || "").then(
+              () => show(output.textContent || "", "Result copied to the clipboard."),
+              () => show(output.textContent || "", "Copy failed; select the result manually."),
+            );
+          } else {
+            show(output.textContent || "", "Clipboard API is unavailable.");
+          }
+          return;
+        default:
+          break;
+      }
+
+      try {
+        const documentValue = parseDocument();
+        switch (action) {
+          case "validate": {
+            const target = detectDocumentTarget(documentValue);
+            if (!target) throw new Error("Cannot determine the Precono document target.");
+            const errors =
+              target === "profile"
+                ? validateProfile(documentValue)
+                : validate(target, documentValue);
+            const result = { valid: errors.length === 0, target, errors };
+            show(
+              JSON.stringify(result, null, 2),
+              errors.length === 0
+                ? `Valid ${target} document — 0 errors.`
+                : `Invalid ${target} document — ${errors.length} error(s).`,
+            );
+            return;
+          }
+          case "canonicalize":
+            show(canonicalJson(documentValue), "RFC 8785 (JCS) canonical JSON.");
+            return;
+          case "migrate":
+            show(JSON.stringify(migrate(documentValue), null, 2), "Migrated to schema 0.3.0.");
+            return;
+          case "fix": {
+            const diagnostics = extractDiagnostics(documentValue);
+            if (diagnostics.length === 0) {
+              throw new Error("No Precono diagnostics found in the document.");
+            }
+            const result = applyFixes(parseSources(), diagnostics, unsafeInput.checked);
+            show(
+              JSON.stringify(result, null, 2),
+              `Applied ${result.applied} fix edit(s); skipped ${result.skipped}.`,
+            );
+            return;
+          }
+          case "agent": {
+            const diagnostics = extractDiagnostics(documentValue);
+            if (diagnostics.length === 0) {
+              throw new Error("No Precono diagnostics found in the document.");
+            }
+            const context = toAgentContext(diagnostics, null);
+            show(context, `Rendered ${diagnostics.length} diagnostic(s) as agent context.`);
+            return;
+          }
+          case "ci": {
+            const diagnostics = extractDiagnostics(documentValue);
+            if (diagnostics.length === 0) {
+              throw new Error("No Precono diagnostics found in the document.");
+            }
+            const format = formatSelect.value;
+            const formatters = {
+              github_annotations: toGithubAnnotations,
+              junit: toJunit,
+              checkstyle: toCheckstyle,
+              codeclimate: toCodeclimate,
+            };
+            const formatter = formatters[format];
+            if (!formatter) throw new Error(`Unknown CI format: ${format}`);
+            show(formatter(diagnostics), `Formatted ${diagnostics.length} diagnostic(s) as ${format}.`);
+            return;
+          }
+          case "sarif": {
+            const payload = fromSarif(documentValue);
+            show(
+              JSON.stringify(payload, null, 2),
+              `Imported ${payload.diagnostics.length} diagnostic(s) from SARIF.`,
+            );
+            return;
+          }
+          default:
+            throw new Error(`Unknown action: ${action}`);
+        }
+      } catch (error) {
+        show(String(error && error.message ? error.message : error), "Something went wrong.");
+      }
+    }
+
+    document.querySelectorAll("[data-action]").forEach((button) => {
+      button.addEventListener("click", () => handle(button.dataset.action));
+    });
+
+    documentInput.value = JSON.stringify(sampleDocument, null, 2);
+    sourcesInput.value = JSON.stringify(sampleSources, null, 2);
+    show("", "Choose an action to run Precono in your browser.");
+  </script>
+</Base>

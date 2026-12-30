@@ -1,0 +1,141 @@
+---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import Base from "../layouts/Base.astro";
+
+type Standard = {
+  id: string;
+  name: string;
+  current: string;
+  status: string;
+  alignment: string;
+  support: string;
+  sources: string[];
+};
+
+type Radar = {
+  last_reviewed: string;
+  owner: string;
+  review_cadence: string;
+  sources: string[];
+  standards: Standard[];
+};
+
+const radar = JSON.parse(
+  readFileSync(join(process.cwd(), "public", "radar.json"), "utf8"),
+) as Radar;
+
+const adopted = radar.standards.filter((standard) =>
+  standard.alignment.toLowerCase().startsWith("adopted"),
+);
+const tracked = radar.standards.filter(
+  (standard) => !standard.alignment.toLowerCase().startsWith("adopted"),
+);
+---
+
+<Base
+  title="Standards radar — Precono"
+  description="How Precono tracks MCP, LSP, SARIF, OpenTelemetry semantic conventions, Agent Skills, llms.txt and ACP — what is adopted, what is tracked and why."
+>
+  <section class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Standards radar</p>
+      <h1>Built on open standards.</h1>
+      <p class="lede">
+        Precono tracks the protocols, formats and agent conventions that shape
+        diagnostics and logging across tools. Each entry records the current
+        status, how Precono aligns and the primary sources — reviewed on a
+        {radar.review_cadence} cadence by {radar.owner}. Last reviewed
+        <strong>{radar.last_reviewed}</strong>.
+      </p>
+      <p class="post-meta">
+        Machine-readable feed: <a href="/radar.json"><code>/radar.json</code></a>
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="guide-section" id="adopted">
+      <h2>Adopted</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Standard</th>
+              <th>Current</th>
+              <th>Status</th>
+              <th>Precono alignment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {adopted.map((standard) => (
+              <tr>
+                <td><strong>{standard.name}</strong></td>
+                <td>{standard.current}</td>
+                <td><code>{standard.status}</code></td>
+                <td>
+                  {standard.support}
+                  <div class="constraints">
+                    {standard.sources.map((source) => (
+                      <a class="constraint" href={source} rel="noopener">{source}</a>
+                    ))}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-section" id="tracked">
+      <h2>Tracked</h2>
+      <p>
+        Tracked standards are not yet bound into the contract. Changes land
+        only after the upstream specification stabilizes and the shared
+        conformance vectors can pin the behaviour.
+      </p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Standard</th>
+              <th>Current</th>
+              <th>Status</th>
+              <th>Precono alignment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tracked.map((standard) => (
+              <tr>
+                <td><strong>{standard.name}</strong></td>
+                <td>{standard.current}</td>
+                <td><code>{standard.status}</code></td>
+                <td>
+                  {standard.support}
+                  <div class="constraints">
+                    {standard.sources.map((source) => (
+                      <a class="constraint" href={source} rel="noopener">{source}</a>
+                    ))}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-section" id="process">
+      <h2>How Precono tracks changes</h2>
+      <p>
+        The radar is the front door to a simple process: review primary
+        sources monthly, prototype in the runtime or testsuite, pin any
+        contract change as shared conformance vectors, update the
+        specification and release patch or schema versions. The current
+        implementation of each adopted standard is documented in the
+        <a href="/guide/">guide</a> and <a href="/docs/">PS 0001</a>.
+      </p>
+    </section>
+  </div>
+</Base>

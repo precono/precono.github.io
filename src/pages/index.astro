@@ -15,17 +15,18 @@ import Base from "../layouts/Base.astro";
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="/guide/">Get started</a>
+            <a class="button button-quiet" href="/playground/">Try the playground</a>
             <a class="button button-quiet" href="/docs/">Read the specification</a>
           </div>
           <p class="announcement">
-            <strong>Precono 0.3.0 tooling wave is out.</strong>
-            Federation, fix applier, agent context, an LSP server and a Go
-            runtime — five installable runtimes across 428 conformance cases.
-            <a href="/blog/2026-12-30-precono-tooling-wave/">Read the release notes</a>
+            <strong>Precono 0.3.0 agent-native wave is out.</strong>
+            An MCP server, LSP 3.18, SARIF ingestion, a browser playground and
+            five installable runtimes across 440 conformance cases.
+            <a href="/blog/2026-12-30-precono-agent-native-wave/">Read the release notes</a>
           </p>
           <p class="hero-meta">
             <span>Schema <code>0.3.0</code></span>
-            <span>MIT licensed</span>
+            <span>MCP · LSP 3.18 · SARIF</span>
             <span>Rust · Ruby · Python · TypeScript · Go</span>
           </p>
         </div>
@@ -203,9 +204,33 @@ import Base from "../layouts/Base.astro";
           <article class="project-card">
             <span class="project-lang">lsp · go</span>
             <h3>Language server &amp; Go runtime</h3>
-            <p><code>precono-lsp</code> serves validation diagnostics and
-            quickfix code actions to the VS Code extension; a stdlib-only Go
-            runtime passes the same 428 conformance cases.</p>
+            <p><code>precono-lsp</code> 3.18 serves pull/workspace diagnostics,
+            incremental sync and preferred quickfixes to the VS Code extension;
+            a stdlib-only Go runtime passes the same 440 conformance cases.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">mcp · agents</span>
+            <h3>MCP server for agents</h3>
+            <p><code>precono-mcp</code> speaks MCP 2026-07-28 and legacy
+            clients, exposing nine schema-grounded tools and embedded schema
+            resources — from release binaries, the OCI image or the MCP
+            Registry.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">sarif · interop</span>
+            <h3>Bidirectional SARIF</h3>
+            <p><code>from_sarif</code> ingests SARIF 2.1.0 logs into the neutral
+            model while <code>to_sarif</code> projects back, validated against
+            the official OASIS schema; CI outputs cover GitHub, JUnit,
+            Checkstyle and Code Climate.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">playground · skill</span>
+            <h3>Playground, Agent Skill &amp; radar</h3>
+            <p>A zero-install browser <a href="/playground/">playground</a> on
+            <code>precono/browser</code>, <code>/llms.txt</code> for agents,
+            the <code>precono-skills</code> Agent Skill and a living
+            <a href="/radar/">standards radar</a>.</p>
           </article>
         </div>
 
@@ -218,9 +243,11 @@ import Base from "../layouts/Base.astro";
           with text, JSONL, SARIF, OTLP, <code>otlp-http://</code> and
           <code>otlp-proto://</code> sinks, plus live policy reload,
           <code>--dry-run</code>, <code>--explain</code> and
-          <code>--metrics-json</code>, and the <code>precono-lsp</code>
-          language server; TypeScript adds the <code>precono/browser</code>
-          entry with an embedded schema and no Node built-ins.
+          <code>--metrics-json</code>, the <code>precono-lsp</code> 3.18
+          language server and the <code>precono-mcp</code> MCP server; every
+          runtime also ships <code>from_sarif</code> and <code>to_sarif</code>;
+          TypeScript adds the <code>precono/browser</code> entry with an
+          embedded schema and no Node built-ins.
         </p>
       </div>
     </section>
@@ -249,9 +276,9 @@ import Base from "../layouts/Base.astro";
             <h3>One testsuite</h3>
             <p>Cross-runtime JSON vectors — valid, invalid, round-trip,
             unmapped, enums, profiles, JSON-LD, canonical, projections, derived,
-            policy, streams, federation, fixes, agent context, migration and CI
-            outputs. Every runtime passes the same cases.</p>
-            <span class="project-foot">428 cases · schema 0.3.0</span>
+            policy, streams, federation, fixes, agent context, migration, CI
+            outputs and SARIF import. Every runtime passes the same cases.</p>
+            <span class="project-foot">440 cases · 18 vector files · schema 0.3.0</span>
           </article>
           <article class="project-card">
             <span class="project-lang">runtimes</span>
@@ -297,7 +324,7 @@ import Base from "../layouts/Base.astro";
           <a class="project-card" href="https://github.com/precono/precono-rs">
             <span class="project-lang">Rust</span>
             <h3>precono-rs</h3>
-            <p>Schema-driven engine crate: serde models, embedded JSON Schema validation, profile lint and registry, the <code>preconod</code> local aggregator with policy evaluation and OTLP/HTTP+protobuf export, and the <code>precono-lsp</code> language server.</p>
+            <p>Schema-driven engine crate: serde models, embedded JSON Schema validation, profile lint and registry, <code>from_sarif</code>, the <code>preconod</code> local aggregator with policy evaluation and OTLP/HTTP+protobuf export, the <code>precono-lsp</code> 3.18 language server and the <code>precono-mcp</code> MCP server.</p>
             <span class="project-foot">crate <code>precono</code> · MIT</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-ruby">
@@ -327,7 +354,7 @@ import Base from "../layouts/Base.astro";
           <a class="project-card" href="https://github.com/precono/precono-vscode">
             <span class="project-lang">VS Code</span>
             <h3>precono-vscode</h3>
-            <p>Editor client for <code>precono-lsp</code>: validation diagnostics and quickfix code actions built from <code>Diagnostic.fix.edits</code>.</p>
+            <p>Editor client for <code>precono-lsp</code> 3.18: pull diagnostics, incremental sync, source ranges and preferred quickfix code actions. VSIX releases attached to GitHub releases.</p>
             <span class="project-foot">extension · <code>precono.lspPath</code></span>
           </a>
         </div>
