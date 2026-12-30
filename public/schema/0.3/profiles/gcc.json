@@ -1,0 +1,10 @@
+{
+  "profile": "gcc",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "gcc",
+  "description": "GCC diagnostics normalized by the precono run gcc preset.",
+  "code_prefixes": [
+    "GCC_"
+  ]
+}

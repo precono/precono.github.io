@@ -1,0 +1,10 @@
+{
+  "profile": "pyright",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "pyright",
+  "description": "Pyright diagnostics normalized by the precono run pyright preset.",
+  "code_prefixes": [
+    "PYRIGHT_"
+  ]
+}

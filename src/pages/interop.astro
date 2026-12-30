@@ -1,0 +1,121 @@
+---
+import Base from "../layouts/Base.astro";
+
+const pipelineExample = `# Normalize tools into Precono once, then project to each consumer
+precono run --preset ruff -- ruff check --output-format json src --output precono.json
+precono report --format sarif precono.json --output results.sarif     # code scanning
+precono report --format otlp-json precono.json                        # telemetry export
+precono report --format github-annotations precono.json               # CI UI
+# precono-lsp serves the same model to editors; precono-mcp to agents`;
+---
+
+<Base
+  title="SARIF vs LSP vs OpenTelemetry vs Precono — Precono"
+  description="An honest comparison of SARIF, LSP, OpenTelemetry and Precono: what each format is for, their non-goals, and concrete conversion paths between them."
+>
+  <section class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Interoperability</p>
+      <h1>SARIF vs LSP vs OpenTelemetry vs Precono.</h1>
+      <p class="lede">
+        Precono does not replace SARIF, the Language Server Protocol or
+        OpenTelemetry, and it is not a linter, an editor protocol or a
+        telemetry backend. It is the shared data model in the middle: tools
+        emit Precono diagnostics and log events, and projections carry them to
+        each consumer. This page states each format's job and how to convert
+        between them.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="guide-section" id="comparison">
+      <h2>At a glance</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Format</th>
+              <th>Primary job</th>
+              <th>Strengths</th>
+              <th>Non-goals / limits</th>
+              <th>Conversion with Precono</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SARIF 2.1.0</strong></td>
+              <td>Interchange static-analysis results between analyzers and code-scanning systems.</td>
+              <td>OASIS standard with an official JSON Schema; rules and tool metadata; result locations, related locations, suppressions and fixes; broad code-scanning ingestion.</td>
+              <td>Not a live editor protocol, not runtime telemetry, and not a cross-language model/value-object contract. Fix applicability and tool-specific fields are coarse.</td>
+              <td><code>from_sarif(sarif)</code> / <code>precono collect --from sarif</code> imports into <code>Diagnostics</code>; <code>to_sarif(diagnostics)</code> / <code>precono report --format sarif</code> exports. Rule ids are normalized to Precono codes and the original is kept in <code>metadata.sarif_rule_id</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>LSP 3.18</strong></td>
+              <td>Language-aware features between an editor and a language server (diagnostics, completion, hover, code actions, workspace edits).</td>
+              <td>Live incremental document sync, UTF-16 positions, pull and push diagnostics, quickfix code actions and editor integration.</td>
+              <td>Not a cross-tool record schema, not a batch CI artifact format, and not a telemetry pipeline.</td>
+              <td><code>precono-lsp</code> serves Precono validation diagnostics and turns <code>Diagnostic.fix.edits</code> into quickfix <code>WorkspaceEdit</code>s (safe fixes marked <code>isPreferred</code>). Precono offsets are Unicode scalar values and line/column positions are 1-based; LSP uses UTF-16 code units.</td>
+            </tr>
+            <tr>
+              <td><strong>OpenTelemetry</strong></td>
+              <td>Vendor-neutral APIs and wire protocols for logs, metrics and traces from services to observability backends.</td>
+              <td>Fleet-scale collectors, OTLP/HTTP and gRPC exporters, resource and semantic-convention metadata, ecosystem integrations.</td>
+              <td>Not a static-analysis diagnostic format, not an editor protocol, and not a schema for code fixes or profiles. OTLP logs are telemetry records, not findings with fix edits.</td>
+              <td><code>to_otlp</code> / <code>to_otlp_protobuf</code> and <code>precono report --format otlp-json|otlp-proto</code> project diagnostics to OTLP logs; <code>to_otlp</code> also handles <code>LogEvent</code> channels. <code>preconod</code> routes to <code>otlp://</code>, <code>otlp-http://</code> and <code>otlp-proto://</code> sinks.</td>
+            </tr>
+            <tr>
+              <td><strong>Precono 0.3.0</strong></td>
+              <td>Shared schema and value model for diagnostics and logging channels across libraries and runtimes.</td>
+              <td>Namespaced codes and per-library profiles, locations, machine-applicable fixes, classification labels and redaction, content keys, baselines/deltas, provenance and in-toto attestations, deterministic canonical JSON and shared conformance vectors across five runtimes.</td>
+              <td>Not a linter or analyzer: it does not find bugs. Not an editor protocol (use LSP). Not a telemetry backend or collector fleet (use OpenTelemetry). Not a replacement for SARIF in code-scanning ecosystems — it projects to and ingests from it.</td>
+              <td>Canonical JSON and the Precono API in Rust, Ruby, Python, TypeScript and Go. Projections cover SARIF, LSP, OTLP, GitHub annotations, JUnit, Checkstyle and Code Climate.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-section" id="choosing">
+      <h2>Choosing where each format belongs</h2>
+      <ul>
+        <li><strong>Inside a library or tool</strong> — emit Precono <code>Diagnostic</code> or <code>LogEvent</code> data. It is typed, namespaced, profile-validated, and carries fixes and classification from the start.</li>
+        <li><strong>Code scanning and security dashboards</strong> — use SARIF. Import existing SARIF with <code>precono collect --from sarif</code>; export Precono with <code>precono report --format sarif</code> or <code>to_sarif</code>.</li>
+        <li><strong>Editors</strong> — use LSP via <code>precono-lsp</code> (or the <code>precono-vscode</code> extension). Do not make the editor the source of truth for batch findings.</li>
+        <li><strong>Fleet observability</strong> — use OpenTelemetry. Export diagnostics and channels to OTLP through <code>preconod</code> or <code>precono report --format otlp-*</code>, applying classification boundaries before export.</li>
+        <li><strong>CI annotations and reports</strong> — <code>precono report --format github-annotations|junit|checkstyle|codeclimate|agent</code> projects the same normalized set, optionally baseline-filtered and scoped to changed files.</li>
+        <li><strong>AI agents</strong> — <code>precono-mcp</code> exposes Precono tools over stdio; tool results follow <a href="https://www.precono.org/docs/documents/mcp-diagnostics-convention.html">PS 0003</a>.</li>
+      </ul>
+    </section>
+
+    <section class="guide-section" id="pipeline">
+      <h2>One normalized set, many projections</h2>
+      <p>
+        Normalize tool output once, then render the projections each consumer
+        needs. Baseline filtering, changed-file scoping and classification
+        redaction apply consistently before projection:
+      </p>
+      <pre><code>{pipelineExample}</code></pre>
+    </section>
+
+    <section class="guide-section" id="boundaries">
+      <h2>Interoperability boundaries and honest limitations</h2>
+      <ul>
+        <li><strong>SARIF import loses specificity.</strong> SARIF fixes become <code>unsafe</code> Precono fixes, locations map to <code>artifact</code> + <code>range</code>, and results of kind <code>pass</code>/<code>notApplicable</code> are skipped. Use <code>metadata.sarif_rule_id</code> to recover original rule ids.</li>
+        <li><strong>Positions differ.</strong> Precono offsets are 0-based Unicode scalar values and lines/columns are 1-based; LSP positions are UTF-16 code units; SARIF uses 1-based lines and columns. Projections perform the conversion; do not copy raw offsets between formats.</li>
+        <li><strong>OTLP is telemetry, not a finding store.</strong> Diagnostics projected to OTLP become log records with the Precono schema URL; fix edits and profile metadata do not round-trip from OTLP. Preserve the Precono diagnostics JSON as the source artifact.</li>
+        <li><strong>Classification is Precono's boundary layer.</strong> SARIF, LSP and OTLP do not enforce Precono classification labels. Apply <code>--max-classification</code>, <code>--redaction-mode</code> and <code>--sink-clearance</code> before exporting or sharing.</li>
+        <li><strong>Precono does not lint or compile.</strong> Run your compilers, linters and analyzers (directly or through <code>precono run</code>) and normalize their results; Precono standardizes, scopes, repairs, reports and routes them.</li>
+      </ul>
+    </section>
+
+    <section class="guide-section" id="next">
+      <h2>Next</h2>
+      <ul>
+        <li><a href="/recipes/">Adoption recipes</a> — copy-paste commands for tool authors, CI owners, agent users and regulated services.</li>
+        <li><a href="/blog/2026-12-30-precono-adoption-case-study/">Adoption case study and benchmark</a> — measured on real toolchains.</li>
+        <li><a href="/schema/">Schema reference</a> · <a href="/docs/">PS 0001 and PS 0003</a> · <a href="/radar/">Standards radar</a>.</li>
+      </ul>
+    </section>
+  </div>
+</Base>

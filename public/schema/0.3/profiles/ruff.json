@@ -1,0 +1,10 @@
+{
+  "profile": "ruff",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "ruff",
+  "description": "Ruff diagnostics normalized by the precono run ruff preset.",
+  "code_prefixes": [
+    "RUFF_"
+  ]
+}

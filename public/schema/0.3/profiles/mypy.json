@@ -1,0 +1,10 @@
+{
+  "profile": "mypy",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "mypy",
+  "description": "mypy diagnostics normalized by the precono run mypy preset.",
+  "code_prefixes": [
+    "MYPY_"
+  ]
+}

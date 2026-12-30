@@ -1,0 +1,10 @@
+{
+  "profile": "rustc",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "rustc",
+  "description": "rustc diagnostics normalized by the precono run cargo-json/clippy presets.",
+  "code_prefixes": [
+    "RUSTC_"
+  ]
+}

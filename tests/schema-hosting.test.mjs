@@ -28,16 +28,25 @@ const SCHEMA_FILES = [
 
 const PROFILE_FILES = [
   "acme.json",
+  "clang.json",
+  "clippy.json",
+  "eslint.json",
   "example.json",
+  "gcc.json",
   "globex.json",
   "glossarist.json",
+  "go_vet.json",
   "kaleidl.json",
   "lutaml.json",
   "metanorma.json",
   "moxml.json",
+  "mypy.json",
   "plurimath.json",
   "pubid.json",
+  "pyright.json",
   "relaton.json",
+  "ruff.json",
+  "rustc.json",
 ];
 
 const VOCAB_FILES = ["context.jsonld", "ontology.jsonld", "ontology.ttl"];

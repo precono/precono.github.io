@@ -1,0 +1,10 @@
+{
+  "profile": "clippy",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "clippy",
+  "description": "Clippy lint diagnostics normalized by the precono run cargo-json/clippy presets.",
+  "code_prefixes": [
+    "CLIPPY_"
+  ]
+}

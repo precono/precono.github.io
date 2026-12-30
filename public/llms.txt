@@ -17,17 +17,21 @@ Base URL: https://www.precono.org
 ## Guides and tools
 
 - [Documentation](https://www.precono.org/guide/): quick start, validation, profiles, federation, fixes, migration, MCP, LSP and SARIF.
+- [Adoption recipes](https://www.precono.org/recipes/): copy-paste paths for tool/linter authors, CI owners, AI agent users and regulated/enterprise services.
+- [Interop comparison](https://www.precono.org/interop/): SARIF vs LSP vs OpenTelemetry vs Precono — jobs, non-goals and conversion paths.
+- [Adoption case study and reproducible benchmark](https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/): measured normalization, baseline noise reduction, agent token budget and verified safe-fix loop.
 - [Playground](https://www.precono.org/playground/): validate, canonicalize, migrate and fix documents in the browser.
 - [Specification (PS 0001)](https://www.precono.org/docs/): normative contract.
+- [MCP diagnostics convention (PS 0003)](https://www.precono.org/docs/documents/mcp-diagnostics-convention.html): returning Precono diagnostics in MCP tool results.
 - [Standards radar](https://www.precono.org/radar/): tracked standards and Precono alignment.
 - [Full agent guide](https://www.precono.org/llms-full.txt)
 
 ## Agent integrations
 
-- [MCP server](https://github.com/precono/precono-rs): `precono-mcp` stdio server for MCP 2026-07-28 and legacy clients; universal MCPB bundle `precono-mcp-<version>.mcpb` on GitHub Releases; OCI image `ghcr.io/precono/precono-mcp`; registry name `io.github.precono/precono-mcp`.
+- [MCP server](https://github.com/precono/precono-rs): `precono-mcp` stdio server for MCP 2026-07-28 and legacy clients, with workspace checks, budgeted context, preview/apply/verify repair and resources; universal MCPB bundle `precono-mcp-<version>.mcpb` on GitHub Releases; OCI image `ghcr.io/precono/precono-mcp`; registry name `io.github.precono/precono-mcp`.
 - [Language server](https://github.com/precono/precono-rs): `precono-lsp` LSP 3.18 server (pull diagnostics, incremental sync, quickfix code actions).
-- [VS Code extension](https://github.com/precono/precono-vscode)
-- [Agent Skill](https://github.com/precono/precono-skills): `skills/precono/SKILL.md`
+- [VS Code extension](https://github.com/precono/precono-vscode): automatic association for `*.precono.json` and `precono.json`.
+- [Agent Skill](https://github.com/precono/precono-skills): `skills/precono/SKILL.md` covering collector, baseline, redaction and verified-repair workflows.
 
 ## Runtimes
 
