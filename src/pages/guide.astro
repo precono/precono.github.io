@@ -38,6 +38,14 @@ import Base from "../layouts/Base.astro";
 
         <section class="guide-section" id="quick-start">
           <h2>Quick start</h2>
+          <p>
+            Install the Rust reference toolchain on macOS or Linux with the
+            checksum-verified release installer:
+            <code>curl -fsSL https://github.com/precono/precono-rs/releases/latest/download/install.sh | sh</code>,
+            or run <code>cargo install precono</code> on any platform. Release
+            assets include <code>SHA256SUMS</code>, a CycloneDX
+            <code>sbom.json</code> and GitHub build-provenance attestations.
+          </p>
           <p>Messages are plain JSON objects with snake_case attributes.</p>
           <h3>A Diagnostic</h3>
 <pre><code>&#123;
