@@ -1,6 +1,6 @@
 {
   "methodology": {
-    "fixture": "benchmark/case-study/fixture",
+    "fixture": "public/benchmark/case-study/fixture",
     "token_counting": "ceil(Unicode scalar count / 4); raw output is stdout + stderr of each tool invocation",
     "tools_skipped_are_reported": true,
     "diagnostics_counted": "Precono Diagnostics payload items after normalization, baseline and changed-file filtering"

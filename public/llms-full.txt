@@ -119,7 +119,7 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 - `precono run` normalizes real tools; `precono collect --from sarif|github-annotations` ingests artifacts; `precono report` renders text/agent/CI/SARIF/OTLP projections; baseline/delta and `--changed-files`/`--diff-base` scope new findings; `fix --diff` previews and `fix --in-place --verify` applies/verifies.
 - Adoption recipes: https://www.precono.org/recipes/
 - Interop comparison (SARIF vs LSP vs OpenTelemetry vs Precono): https://www.precono.org/interop/
-- Reproducible case-study benchmark: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/ (script `scripts/case-study-benchmark.mjs`, fixture `benchmark/case-study/fixture`, results `benchmark/case-study/results.json`).
+- Reproducible case-study benchmark: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/ (script `public/benchmark/case-study/case-study-benchmark.mjs`, fixture `public/benchmark/case-study/fixture`, results `public/benchmark/case-study/results.json`).
 
 ## Install
 

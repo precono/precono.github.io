@@ -12,5 +12,5 @@ exclude = [
   '^https://www\.precono\.org',
   # /docs/ is served by the precono/docs GitHub Pages project site — it is
   # not part of this repo's build output.
-  'dist/docs/?$',
+  'dist/docs(/|$)',
 ]

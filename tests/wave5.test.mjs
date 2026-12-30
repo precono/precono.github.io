@@ -144,19 +144,19 @@ describe("persona adoption recipes and interop guide (issue #12)", () => {
 describe("adoption case study and reproducible benchmark (issue #13)", () => {
   it("ships the fixture, benchmark script and recorded results", () => {
     for (const path of [
-      "scripts/case-study-benchmark.mjs",
-      "benchmark/case-study/fixture/src/app.py",
-      "benchmark/case-study/fixture/src/other.py",
-      "benchmark/case-study/fixture/src/typed.py",
-      "benchmark/case-study/fixture/src/widget.c",
-      "benchmark/case-study/fixture/rust/Cargo.toml",
-      "benchmark/case-study/fixture/rust/src/main.rs",
-      "benchmark/case-study/fixture/.precono/config.json",
-      "benchmark/case-study/results.json",
+      "public/benchmark/case-study/case-study-benchmark.mjs",
+      "public/benchmark/case-study/fixture/src/app.py",
+      "public/benchmark/case-study/fixture/src/other.py",
+      "public/benchmark/case-study/fixture/src/typed.py",
+      "public/benchmark/case-study/fixture/src/widget.c",
+      "public/benchmark/case-study/fixture/rust/Cargo.toml",
+      "public/benchmark/case-study/fixture/rust/src/main.rs",
+      "public/benchmark/case-study/fixture/.precono/config.json",
+      "public/benchmark/case-study/results.json",
     ]) {
       assert.ok(existsSync(path), `missing benchmark artifact ${path}`);
     }
-    const results = JSON.parse(readFileSync("benchmark/case-study/results.json", "utf8"));
+    const results = JSON.parse(readFileSync("public/benchmark/case-study/results.json", "utf8"));
     assert.equal(results.environment.precono, "0.1.5");
     assert.equal(results.normalization.tools_normalized, 4);
     assert.equal(results.normalization.diagnostics, 5);
@@ -201,8 +201,8 @@ describe("adoption case study and reproducible benchmark (issue #13)", () => {
       "2 new, 0 resolved, 5 unchanged",
       "ceil(Unicode scalar count / 4)",
       "deterministic replay",
-      "scripts/case-study-benchmark.mjs",
-      "benchmark/case-study/results.json",
+      "public/benchmark/case-study/case-study-benchmark.mjs",
+      "public/benchmark/case-study/results.json",
       "PRECONO_BIN",
       "not a leaderboard",
       "not measure wall-clock",

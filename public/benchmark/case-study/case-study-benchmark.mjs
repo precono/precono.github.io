@@ -8,9 +8,9 @@
 // the safe-fix preview/apply/verify loop.
 //
 // Usage:
-//   PRECONO_BIN=/path/to/precono node scripts/case-study-benchmark.mjs
-//   PRECONO_BIN=/path/to/precono node scripts/case-study-benchmark.mjs --json
-//   PRECONO_BIN=/path/to/precono node scripts/case-study-benchmark.mjs --json --out benchmark/case-study/results.json
+//   PRECONO_BIN=/path/to/precono node public/benchmark/case-study/case-study-benchmark.mjs
+//   PRECONO_BIN=/path/to/precono node public/benchmark/case-study/case-study-benchmark.mjs --json
+//   PRECONO_BIN=/path/to/precono node public/benchmark/case-study/case-study-benchmark.mjs --json --out public/benchmark/case-study/results.json
 //
 // Requires the Rust reference CLI 0.1.5+ (`run`, `report`, `collect --from`,
 // `fix --diff/--verify`). Tools that are not installed are reported as skipped;
@@ -31,8 +31,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const FIXTURE = join(ROOT, "benchmark", "case-study", "fixture");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const FIXTURE = join(ROOT, "public", "benchmark", "case-study", "fixture");
 const PRECONO_BIN = process.env.PRECONO_BIN || "precono";
 const AGENT_BUDGET = 200;
 
@@ -456,7 +456,7 @@ function main() {
 
     results = {
       methodology: {
-        fixture: "benchmark/case-study/fixture",
+        fixture: "public/benchmark/case-study/fixture",
         token_counting: agent.counting_method,
         tools_skipped_are_reported: true,
         diagnostics_counted: "Precono Diagnostics payload items after normalization, baseline and changed-file filtering",

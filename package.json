@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "build": "node scripts/generate-profile-index.mjs && astro build && node scripts/emit-newsml.mjs",
     "preview": "astro preview",
-    "benchmark:case-study": "node scripts/case-study-benchmark.mjs",
+    "benchmark:case-study": "node public/benchmark/case-study/case-study-benchmark.mjs",
     "check:conformance": "node scripts/site-conformance-check.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
