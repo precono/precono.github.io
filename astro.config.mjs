@@ -7,5 +7,14 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://www.precono.org",
   compressHTML: true,
+  // The two 0.3.0 wave notes were folded into the 0.3.0 digest (2026-12-30).
+  // A published URL is forever: each resolves to the digest section that
+  // carries its material.
+  redirects: {
+    "/blog/2026-12-30-precono-tooling-wave":
+      "/blog/2026-12-30-precono-0-3-0/#tooling-wave-federation-fixes-a-language-server-and-a-go-runtime",
+    "/blog/2026-12-30-precono-agent-native-wave":
+      "/blog/2026-12-30-precono-0-3-0/#agent-native-wave-mcp-server-lsp-318-sarif-ingestion-and-a-playground",
+  },
   integrations: [sitemap()],
 });
