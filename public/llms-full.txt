@@ -54,7 +54,7 @@ Client configuration:
 }
 ```
 
-Alternative: `docker run -i --rm ghcr.io/precono/precono-mcp:latest`; MCP Registry name `io.github.precono/precono-mcp`.
+Alternative: universal `precono-mcp-<version>.mcpb` bundle (macOS/Linux/Windows) on GitHub Releases, `cargo install precono`, or OCI image `ghcr.io/precono/precono-mcp:<version>`; MCP Registry name `io.github.precono/precono-mcp` (published MCPB package).
 
 Tools:
 
