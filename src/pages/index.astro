@@ -18,14 +18,15 @@ import Base from "../layouts/Base.astro";
             <a class="button button-quiet" href="/docs/">Read the specification</a>
           </div>
           <p class="announcement">
-            <strong>Precono 0.3.0 is out.</strong>
-            Schema 0.3.0, 371 conformance cases and four installable runtimes.
-            <a href="/blog/2026-12-30-precono-0-3-0/">Read the release notes</a>
+            <strong>Precono 0.3.0 tooling wave is out.</strong>
+            Federation, fix applier, agent context, an LSP server and a Go
+            runtime — five installable runtimes across 428 conformance cases.
+            <a href="/blog/2026-12-30-precono-tooling-wave/">Read the release notes</a>
           </p>
           <p class="hero-meta">
             <span>Schema <code>0.3.0</code></span>
             <span>MIT licensed</span>
-            <span>Rust · Ruby · Python · TypeScript</span>
+            <span>Rust · Ruby · Python · TypeScript · Go</span>
           </p>
         </div>
 
@@ -182,16 +183,44 @@ import Base from "../layouts/Base.astro";
             deterministic projections of the neutral model, pinned by golden
             vectors; canonical JSON is RFC 8785 (JCS).</p>
           </article>
+          <article class="project-card">
+            <span class="project-lang">federation</span>
+            <h3>Federation &amp; trust</h3>
+            <p><code>negotiate_schema</code> picks the highest common schema
+            version; <code>profile_trust</code> verifies signed profiles against
+            pinned <code>profile_digest</code> anchors and the hosted profile
+            index.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">fix · migrate</span>
+            <h3>Fix applier &amp; migration</h3>
+            <p><code>apply_fixes</code> and <code>precono fix</code> apply
+            safe-fix edits to source files; <code>migrate</code> upgrades 0.1
+            and 0.2 documents; <code>to_agent_context</code> and CI-native
+            annotations, JUnit, Checkstyle and Code Climate outputs report
+            results.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">lsp · go</span>
+            <h3>Language server &amp; Go runtime</h3>
+            <p><code>precono-lsp</code> serves validation diagnostics and
+            quickfix code actions to the VS Code extension; a stdlib-only Go
+            runtime passes the same 428 conformance cases.</p>
+          </article>
         </div>
 
         <p class="post-meta" style="margin-top: 2rem;">
           Every runtime ships a <code>precono</code> CLI:
           <code>validate</code>, <code>canonicalize</code>,
-          <code>collect --merge</code>, <code>schema [NAME]</code> and
+          <code>collect --merge</code>, <code>migrate</code>,
+          <code>fix</code>, <code>schema [NAME]</code> and
           <code>version</code>. Rust adds <code>preconod --policy FILE</code>
-          with text, JSONL, SARIF, OTLP and <code>otlp-http://</code> sinks;
-          TypeScript adds the <code>precono/browser</code> entry with an embedded
-          schema and no Node built-ins.
+          with text, JSONL, SARIF, OTLP, <code>otlp-http://</code> and
+          <code>otlp-proto://</code> sinks, plus live policy reload,
+          <code>--dry-run</code>, <code>--explain</code> and
+          <code>--metrics-json</code>, and the <code>precono-lsp</code>
+          language server; TypeScript adds the <code>precono/browser</code>
+          entry with an embedded schema and no Node built-ins.
         </p>
       </div>
     </section>
@@ -220,15 +249,17 @@ import Base from "../layouts/Base.astro";
             <h3>One testsuite</h3>
             <p>Cross-runtime JSON vectors — valid, invalid, round-trip,
             unmapped, enums, profiles, JSON-LD, canonical, projections, derived,
-            policy and streams. Every runtime passes the same cases.</p>
-            <span class="project-foot">371 cases · schema 0.3.0</span>
+            policy, streams, federation, fixes, agent context, migration and CI
+            outputs. Every runtime passes the same cases.</p>
+            <span class="project-foot">428 cases · schema 0.3.0</span>
           </article>
           <article class="project-card">
             <span class="project-lang">runtimes</span>
             <h3>Many runtimes</h3>
-            <p>Rust engine, Ruby gem, Python package, TypeScript package.
-            Stdlib-only, validated against the same schema.</p>
-            <span class="project-foot">rs · ruby · python · ts</span>
+            <p>Rust engine, Ruby gem, Python package, TypeScript package, Go
+            module and VS Code extension. Stdlib-only, validated against the
+            same schema.</p>
+            <span class="project-foot">rs · ruby · python · ts · go · vscode</span>
           </article>
         </div>
 
@@ -266,7 +297,7 @@ import Base from "../layouts/Base.astro";
           <a class="project-card" href="https://github.com/precono/precono-rs">
             <span class="project-lang">Rust</span>
             <h3>precono-rs</h3>
-            <p>Schema-driven engine crate: serde models, embedded JSON Schema validation, profile lint and registry, plus the <code>preconod</code> local aggregator with policy evaluation and OTLP/HTTP export.</p>
+            <p>Schema-driven engine crate: serde models, embedded JSON Schema validation, profile lint and registry, the <code>preconod</code> local aggregator with policy evaluation and OTLP/HTTP+protobuf export, and the <code>precono-lsp</code> language server.</p>
             <span class="project-foot">crate <code>precono</code> · MIT</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-ruby">
@@ -286,6 +317,18 @@ import Base from "../layouts/Base.astro";
             <h3>precono-ts</h3>
             <p>Typed models and <code>parse*</code> / <code>*ToJson</code> functions, <code>precono</code> CLI and the <code>precono/browser</code> entry with an embedded schema.</p>
             <span class="project-foot">npm <code>precono</code> · ESM · Node ≥ 22</span>
+          </a>
+          <a class="project-card" href="https://github.com/precono/precono-go">
+            <span class="project-lang">Go</span>
+            <h3>precono-go</h3>
+            <p>Standard-library-only Go module with embedded schema validation, the full derived/policy/projection helper surface and the <code>precono</code> CLI.</p>
+            <span class="project-foot">module <code>github.com/precono/precono-go</code> · Go ≥ 1.22</span>
+          </a>
+          <a class="project-card" href="https://github.com/precono/precono-vscode">
+            <span class="project-lang">VS Code</span>
+            <h3>precono-vscode</h3>
+            <p>Editor client for <code>precono-lsp</code>: validation diagnostics and quickfix code actions built from <code>Diagnostic.fix.edits</code>.</p>
+            <span class="project-foot">extension · <code>precono.lspPath</code></span>
           </a>
         </div>
       </div>
