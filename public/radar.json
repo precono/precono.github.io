@@ -24,7 +24,7 @@
       "current": "server.json schema 2025-12-11 (preview)",
       "status": "preview",
       "alignment": "adopted",
-      "support": "server.json (io.github.precono/precono-mcp), GHCR OCI image labelled io.modelcontextprotocol.server.name, and GitHub OIDC publishing workflow.",
+      "support": "server.json (io.github.precono/precono-mcp), universal MCPB bundle attached to GitHub releases and published to the registry, OCI image labelled io.modelcontextprotocol.server.name, and GitHub OIDC publishing workflow.",
       "sources": [
         "https://modelcontextprotocol.io/registry",
         "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"

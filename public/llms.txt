@@ -24,7 +24,7 @@ Base URL: https://www.precono.org
 
 ## Agent integrations
 
-- [MCP server](https://github.com/precono/precono-rs): `precono-mcp` stdio server for MCP 2026-07-28 and legacy clients; OCI image `ghcr.io/precono/precono-mcp`; registry name `io.github.precono/precono-mcp`.
+- [MCP server](https://github.com/precono/precono-rs): `precono-mcp` stdio server for MCP 2026-07-28 and legacy clients; universal MCPB bundle `precono-mcp-<version>.mcpb` on GitHub Releases; OCI image `ghcr.io/precono/precono-mcp`; registry name `io.github.precono/precono-mcp`.
 - [Language server](https://github.com/precono/precono-rs): `precono-lsp` LSP 3.18 server (pull diagnostics, incremental sync, quickfix code actions).
 - [VS Code extension](https://github.com/precono/precono-vscode)
 - [Agent Skill](https://github.com/precono/precono-skills): `skills/precono/SKILL.md`

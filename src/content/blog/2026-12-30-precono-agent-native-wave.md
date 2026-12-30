@@ -1,6 +1,6 @@
 ---
 title: "Precono 0.3.0 agent-native wave: MCP server, LSP 3.18, SARIF ingestion and a playground"
-description: "A stateless MCP 2026-07-28 server with OCI image and registry entry, an LSP 3.18 language server, SARIF 2.1.0 ingestion across all five runtimes, a browser playground, Agent Skill, llms.txt and a living standards radar."
+description: "A stateless MCP 2026-07-28 server with a universal MCPB bundle and registry entry, an LSP 3.18 language server, SARIF 2.1.0 ingestion across all five runtimes, a browser playground, Agent Skill, llms.txt and a living standards radar."
 date: 2026-12-30
 authors:
   - Precono contributors
@@ -42,9 +42,11 @@ files**, and every runtime passes all of them.
 - **Schema resources**: `precono://schema/0.3/<target>` exposes every
   embedded schema, vocabulary and manifest document.
 - **Distribution**: `precono-mcp` ships in release archives and crate
-  installs, as `ghcr.io/precono/precono-mcp`, and in the official MCP
-  Registry as `io.github.precono/precono-mcp` (published with GitHub OIDC
-  from `server.json`).
+  installs, as the universal `precono-mcp-0.1.4.mcpb` bundle (macOS, Linux
+  and Windows binaries behind a Node launcher) on GitHub Releases, and in the
+  official MCP Registry as `io.github.precono/precono-mcp` (published with
+  GitHub OIDC from `server.json` pointing at that MCPB asset). OCI images are
+  also published to `ghcr.io/precono/precono-mcp`.
 
 Add it to an MCP client:
 

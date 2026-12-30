@@ -453,9 +453,12 @@ precono version</code></pre>
             protocol version and <code>resultType</code>/<code>ttlMs</code>/<code>cacheScope</code>;
             legacy clients use <code>initialize</code> and <code>ping</code>.</li>
             <li><strong>Distribution</strong>: <code>precono-mcp</code> ships
-            in release archives and crate installs, as
-            <code>ghcr.io/precono/precono-mcp</code>, and in the MCP Registry
-            as <code>io.github.precono/precono-mcp</code>.</li>
+            in release archives and crate installs, as a universal
+            <code>precono-mcp-&lt;version&gt;.mcpb</code> bundle on GitHub
+            Releases, and in the MCP Registry as
+            <code>io.github.precono/precono-mcp</code> (the registry manifest
+            publishes the MCPB package). OCI images are also published to
+            <code>ghcr.io/precono/precono-mcp</code>.</li>
           </ul>
 <pre><code>&#123;
   <span class="k">"mcpServers"</span>: &#123;
