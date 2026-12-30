@@ -1,0 +1,267 @@
+---
+import Base from "../layouts/Base.astro";
+
+const diagnosticExample = `{
+  "schema_version": "0.3.0",
+  "source": "acme",
+  "code": "ACME_UNUSED_IMPORT",
+  "severity": "warning",
+  "message": "Unused import 'os'",
+  "location": {
+    "artifact": "src/app.py",
+    "range": { "start": { "line": 1, "column": 1 }, "end": { "line": 1, "column": 10 } }
+  },
+  "fix": {
+    "applicability": "safe",
+    "rationale": "Remove the unused import.",
+    "edits": [
+      {
+        "location": {
+          "artifact": "src/app.py",
+          "range": { "start": { "line": 1, "column": 1 }, "end": { "line": 1, "column": 10 } }
+        },
+        "replacement": ""
+      }
+    ]
+  }
+}`;
+
+const profileExample = `{
+  "profile": "acme",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "acme",
+  "description": "Acme linter diagnostics.",
+  "code_prefixes": ["ACME_"]
+}`;
+
+const projectConfig = `{
+  "config_version": 1,
+  "baseline": ".precono/baseline.json",
+  "checks": {
+    "lint": {
+      "preset": "ruff",
+      "command": ["ruff", "check", "--output-format", "json", "src"],
+      "description": "Ruff lint"
+    },
+    "types": {
+      "preset": "mypy",
+      "command": ["mypy", "--output", "json", "src"],
+      "description": "Mypy type check"
+    }
+  }
+}`;
+
+const toolAuthorCommands = `# Validate emitted documents and a profile in CI
+precono validate --profile profile.json --strict diagnostics.json
+precono profile validate profile.json
+precono profile digest profile.json
+
+# Project to SARIF, editor diagnostics or CI annotations
+precono report --format sarif diagnostics.json --output results.sarif
+precono report --format agent --budget 300 diagnostics.json
+precono collect --merge --strict --profile profile.json --output merged.json a.json b.jsonl`;
+
+const ciConfig = `{
+  "config_version": 1,
+  "baseline": ".precono/baseline.json",
+  "checks": {
+    "lint": {
+      "preset": "eslint",
+      "command": ["npx", "eslint", "--format", "json", "src"]
+    },
+    "rust": {
+      "preset": "cargo-json",
+      "command": ["cargo", "check", "--message-format=json"]
+    }
+  }
+}`;
+
+const ciCommands = `# Run the project's checks through Precono
+precono run --all-checks --output precono.json
+
+# Or ingest SARIF / GitHub annotations from tools you already run
+precono collect --from sarif artifacts/*.sarif --output precono.json
+precono collect --from github-annotations annotations.txt --output precono.json
+
+# Establish a baseline once, then report only new diagnostics for a change set
+precono collect --merge --update-baseline .precono/baseline.json precono.json
+precono collect --merge --baseline .precono/baseline.json \\
+  --diff-base origin/main --diff-out delta.json --output new.json precono.json
+
+# Render annotations/SARIF/summary for the new diagnostics only
+precono report --format github-annotations --baseline .precono/baseline.json \\
+  --diff-base origin/main precono.json
+precono report --format sarif --baseline .precono/baseline.json \\
+  --diff-base origin/main precono.json --output precono.sarif
+precono report --format agent --budget 500 --baseline .precono/baseline.json \\
+  --diff-base origin/main precono.json`;
+
+const actionExample = `- uses: precono/precono-rs@v0.1.5
+  with:
+    mode: collect
+    config: .precono/config.json
+    baseline: .precono/baseline.json
+    update-baseline: "false"
+    fix: "true"
+    fail-on: error
+    out-dir: precono-out
+    sarif-upload: "true"`;
+
+const mcpConfig = `{
+  "mcpServers": {
+    "precono": {
+      "command": "precono-mcp",
+      "args": ["--workspace", ".", "--config", ".precono/config.json"]
+    }
+  }
+}`;
+
+const agentCommands = `# Install the Precono Agent Skill with your agent's skill manager
+npx skills add precono/precono-skills
+
+# Standalone equivalents of the MCP workflow
+precono run --all-checks --output precono.json
+precono report --format agent --budget 400 precono.json
+precono fix --diff precono.json src/app.py
+precono fix --in-place --verify lint precono.json src/app.py`;
+
+const enterpriseCommands = `# Streams: enforce classification per sink and keep metrics for audit
+preconod --input events.jsonl \\
+  --policy policy.json \\
+  --max-classification internal \\
+  --redaction-mode redact \\
+  --sink-clearance 'jsonl://out/audit.jsonl=private' \\
+  --sink-clearance 'otlp-http://collector:4318/v1/logs=internal' \\
+  --metrics-json metrics.json
+
+# Report diagnostics with a classification boundary before sharing
+precono report --format agent --budget 400 \\
+  --max-classification internal --redaction-mode drop precono.json
+
+# Verify a signed profile against pinned digests before trusting it
+precono profile trust signed-profile.json --trusted-keys trusted.json \\
+  --revoked-keyids revoked.json --json`;
+
+const policyExample = `{
+  "schema_version": "0.3.0",
+  "routing": "ACME_*=>jsonl://out/audit.jsonl,*=>otlp-http://collector:4318/v1/logs",
+  "budget": { "max": 1000 }
+}`;
+---
+
+<Base
+  title="Adoption recipes — Precono"
+  description="Copy-paste adoption recipes for Precono: tool and linter authors, CI owners, AI agent users, and regulated or enterprise services."
+>
+  <section class="page-header">
+    <div class="wrap">
+      <p class="eyebrow">Adoption recipes</p>
+      <h1>Start from your role.</h1>
+      <p class="lede">
+        Four short paths into Precono — for tool authors, CI owners, AI agent
+        users and regulated services — with copy-paste commands and minimal
+        configurations. Core commands (<code>validate</code>,
+        <code>canonicalize</code>, <code>collect --merge</code>,
+        <code>migrate</code>, <code>fix</code>, <code>schema</code>) exist in
+        every runtime; workflow commands (<code>run</code>,
+        <code>collect --from</code>, <code>report</code>,
+        <code>profile</code>, baseline/delta, classification redaction and
+        verified repair plus MCP workspace tools) ship in the Rust reference
+        runtime <code>0.1.5+</code>. New to the model? Read the
+        <a href="/guide/">documentation</a> first, or see the
+        <a href="/interop/">interop comparison</a>.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="guide-section" id="tool-author">
+      <h2>1. Tool or linter author</h2>
+      <p>
+        Emit Precono diagnostics as ordinary JSON data, declare a profile for
+        your source namespace, validate both in CI and project the same
+        payload to SARIF, editors or agent context. Precono does not replace
+        your analysis engine: you produce the findings.
+      </p>
+      <pre><code>{diagnosticExample}</code></pre>
+      <p>Declare your source and code prefix in a profile fragment:</p>
+      <pre><code>{profileExample}</code></pre>
+      <pre><code>{toolAuthorCommands}</code></pre>
+      <ul>
+        <li>Validate profile fragments and source namespaces with <code>precono profile validate</code>; pin signed profiles with <code>precono profile trust</code>.</li>
+        <li>Keep severity, code and location in the data model; attach <code>fix</code> edits only when the remediation is machine-applicable.</li>
+        <li>Editors get live diagnostics and quickfixes through <code>precono-lsp</code> or the <code>precono-vscode</code> extension; SARIF 2.1.0 is a projection, not the storage model.</li>
+      </ul>
+    </section>
+
+    <section class="guide-section" id="ci-owner">
+      <h2>2. CI owner</h2>
+      <p>
+        Normalize existing tools with <code>precono run</code> (no shell
+        execution; argv commands only) or ingest SARIF and GitHub annotations
+        with <code>collect --from</code>. Add a baseline and scope to changed
+        files so annotations show new findings, not yesterday's backlog.
+      </p>
+      <p>Minimal project configuration at <code>.precono/config.json</code>:</p>
+      <pre><code>{ciConfig}</code></pre>
+      <pre><code>{ciCommands}</code></pre>
+      <p>Or use the composite GitHub Action in <code>precono/precono-rs</code>:</p>
+      <pre><code>{actionExample}</code></pre>
+      <ul>
+        <li><code>precono run</code> preserves the tool exit status when parsing succeeds; parse, usage and I/O errors exit <code>2</code>.</li>
+        <li>Baseline flags on <code>collect</code> and <code>report</code>: <code>--baseline FILE</code>, <code>--update-baseline FILE</code>, <code>--diff-out FILE</code>, <code>--changed-files FILE</code>, <code>--diff-base REF</code> and <code>--include-unchanged</code>.</li>
+        <li>Outputs include <code>precono.json</code>, GitHub annotation commands, a job summary, <code>precono.sarif</code>, optional baseline delta and optional safe-fix diff preview — uploaded as an artifact.</li>
+      </ul>
+    </section>
+
+    <section class="guide-section" id="agent-user">
+      <h2>3. AI agent user</h2>
+      <p>
+        Give agents schema-grounded tools over stdio with <code>precono-mcp</code>.
+        Workspace tools read the same <code>.precono/config.json</code>, run
+        only declared checks and confine paths to the workspace. Start
+        read-only; add <code>--allow-write</code> only when the agent should be
+        able to apply safe fixes after your confirmation.
+      </p>
+      <pre><code>{mcpConfig}</code></pre>
+      <pre><code>{agentCommands}</code></pre>
+      <ul>
+        <li>Typical loop: <code>precono_list_checks</code> → <code>precono_collect</code> → <code>precono_context</code> with a token budget → <code>precono_preview_fix</code> → user confirmation → <code>precono_apply_fix</code> → <code>precono_verify</code>.</li>
+        <li><code>precono_apply_fix</code> is dry-run by default, writes only <code>safe</code> fixes and only with <code>--allow-write</code>; <code>precono_preview_fix</code> is read-only.</li>
+        <li>Budget context with <code>--budget N</code> (<code>report --format agent</code> or <code>precono_context</code>); enforce redaction with <code>--max-classification</code> and <code>--redaction-mode redact|drop</code>.</li>
+        <li>Install the Agent Skill with <code>npx skills add precono/precono-skills</code>; the skill carries the same safety rules (workspace boundaries, write consent, safe-only fixes, verification, redaction).</li>
+        <li>Servers returning Precono diagnostics in MCP <code>structuredContent</code> should follow <a href="https://www.precono.org/docs/documents/mcp-diagnostics-convention.html">PS 0003</a>.</li>
+      </ul>
+    </section>
+
+    <section class="guide-section" id="enterprise">
+      <h2>4. Regulated or enterprise service</h2>
+      <p>
+        Keep classification labels, policy routing and provenance on the
+        diagnostic itself, then let <code>preconod</code> and the reporting
+        commands enforce boundaries at the edge. Add an in-toto/SLSA-style
+        attestation with the runtime library <code>attestation</code> API when
+        you need a signed statement over the diagnostic set.
+      </p>
+      <pre><code>{enterpriseCommands}</code></pre>
+      <p>Example policy routing Acme findings to an audit file and everything else to OTLP, with a run-wide budget:</p>
+      <pre><code>{policyExample}</code></pre>
+      <ul>
+        <li>Classification values: <code>public</code>, <code>internal</code>, <code>private</code>, <code>secret</code>; effective classification is the most restrictive of message, profile channel and profile extension declarations.</li>
+        <li><code>--redaction-mode redact</code> replaces content fields with schema-valid <code>[redacted]</code>; <code>drop</code> omits the message for that sink. Metrics count <code>redacted</code> and <code>classification_dropped</code>.</li>
+        <li><code>preconod</code> routes to named sinks with <code>--policy</code>, supports live policy reload, dedupe, <code>--dry-run</code>, <code>--explain</code> and <code>--metrics-json</code>.</li>
+        <li>Outputs: <code>sarif</code>, <code>otlp-json</code>, <code>otlp-proto</code>, <code>junit</code>, <code>checkstyle</code> and <code>codeclimate</code> via <code>precono report --format</code>; <code>otlp-http://</code> and <code>otlp-proto://</code> sinks use plain HTTP, so terminate TLS in front of the receiver or at the OpenTelemetry Collector.</li>
+      </ul>
+    </section>
+
+    <section class="guide-section" id="next">
+      <h2>Where to go next</h2>
+      <ul>
+        <li><a href="/interop/">SARIF vs LSP vs OpenTelemetry vs Precono</a> — what each format is for and how to convert between them.</li>
+        <li><a href="/blog/2026-12-30-precono-adoption-case-study/">Adoption case study and reproducible benchmark</a> — measured normalization, baseline noise reduction, agent token budget and verified safe-fix loop.</li>
+        <li><a href="/schema/">Schema reference</a> and <a href="/docs/">PS 0001 / PS 0003</a>.</li>
+      </ul>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,10 @@
+{
+  "profile": "go_vet",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "go_vet",
+  "description": "go vet diagnostics normalized by the precono run go-vet preset.",
+  "code_prefixes": [
+    "GO_VET_"
+  ]
+}

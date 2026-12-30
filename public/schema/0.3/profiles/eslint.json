@@ -1,0 +1,10 @@
+{
+  "profile": "eslint",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "eslint",
+  "description": "ESLint diagnostics normalized by the precono run eslint preset.",
+  "code_prefixes": [
+    "ESLINT_"
+  ]
+}

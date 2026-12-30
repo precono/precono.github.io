@@ -1,0 +1,133 @@
+{
+  "methodology": {
+    "fixture": "public/benchmark/case-study/fixture",
+    "token_counting": "ceil(Unicode scalar count / 4); raw output is stdout + stderr of each tool invocation",
+    "tools_skipped_are_reported": true,
+    "diagnostics_counted": "Precono Diagnostics payload items after normalization, baseline and changed-file filtering"
+  },
+  "environment": {
+    "precono": "0.1.5",
+    "node": "v24.24.0",
+    "tools": {
+      "ruff": "ruff 0.17.6",
+      "mypy": "mypy 2.4.1 (compiled: yes)",
+      "clang": "Homebrew clang version 22.1.1",
+      "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05) (Homebrew)"
+    }
+  },
+  "normalization": {
+    "tools_normalized": 4,
+    "diagnostics": 5,
+    "raw_output_tokens": 1120,
+    "normalized_json_tokens": 452,
+    "per_tool": [
+      {
+        "tool": "ruff",
+        "preset": "ruff",
+        "raw_exit_code": 1,
+        "raw_output_tokens": 324,
+        "diagnostics": 2,
+        "sources": [
+          "ruff"
+        ],
+        "codes": [
+          "RUFF_F401",
+          "RUFF_F821"
+        ]
+      },
+      {
+        "tool": "mypy",
+        "preset": "mypy",
+        "raw_exit_code": 1,
+        "raw_output_tokens": 55,
+        "diagnostics": 1,
+        "sources": [
+          "mypy"
+        ],
+        "codes": [
+          "MYPY_RETURN_VALUE"
+        ]
+      },
+      {
+        "tool": "clang",
+        "preset": "clang",
+        "raw_exit_code": 0,
+        "raw_output_tokens": 36,
+        "diagnostics": 1,
+        "sources": [
+          "clang"
+        ],
+        "codes": [
+          "CLANG_W_UNUSED_VARIABLE"
+        ]
+      },
+      {
+        "tool": "cargo",
+        "preset": "cargo-json",
+        "raw_exit_code": 0,
+        "raw_output_tokens": 705,
+        "diagnostics": 1,
+        "sources": [
+          "rustc"
+        ],
+        "codes": [
+          "RUSTC_UNUSED_VARIABLES"
+        ]
+      }
+    ],
+    "skipped_tools": []
+  },
+  "sarif_ingestion": {
+    "tool": "ruff",
+    "format": "sarif",
+    "imported_diagnostics": 2,
+    "codes": [
+      "F401",
+      "F821"
+    ],
+    "normalized_source": "ruff"
+  },
+  "baseline": {
+    "raw_diagnostics": 7,
+    "baseline_new_diagnostics": 2,
+    "changed_files_only_diagnostics": 2,
+    "diff": {
+      "new": 2,
+      "resolved": 0,
+      "unchanged": 5
+    },
+    "raw_output_tokens": 1458,
+    "new_output_tokens": 200
+  },
+  "agent": {
+    "budget_tokens": 200,
+    "raw_tool_output_tokens": 1458,
+    "normalized_diagnostics_json_tokens": 641,
+    "agent_output_tokens": 171,
+    "reduction_percent": 88.3,
+    "diagnostics_shown": 7,
+    "diagnostics_total": 7,
+    "deterministic_replay": true,
+    "agent_output_sha256": "4e27691d8ca6159ace21fa9eab2c7fd44c4aef01405ac0e704e5059dc3be202b",
+    "counting_method": "ceil(Unicode scalar count / 4); raw output is stdout + stderr of each tool invocation"
+  },
+  "fix_loop": {
+    "pre_fix_diagnostics": 2,
+    "preview_changed_without_writing": true,
+    "preview_diff_tokens": 19,
+    "applied": 1,
+    "skipped": 0,
+    "file_changed": true,
+    "verification": {
+      "check": "ruff",
+      "resolved": 1,
+      "remaining": 1,
+      "new": 0,
+      "exit_code": 1
+    },
+    "remaining_diagnostic_codes": [
+      "RUFF_F821"
+    ],
+    "post_fix_app_py_diagnostics": 0
+  }
+}

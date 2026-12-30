@@ -26,17 +26,24 @@ Document target detection order (CLI/MCP): object with `message` object (and no 
 ```sh
 precono validate [--profile FILE]... [--registry FILE]... [--strict] FILE...
 precono canonicalize FILE
-precono collect --merge [--profile FILE]... [--registry FILE]... [--strict] [--output FILE] FILE...
+precono collect --merge [options] FILE...
+precono collect --from sarif|github-annotations [options] FILE...
+precono run --preset NAME -- COMMAND [ARGS...]
+precono run --check NAME | --all-checks [--config FILE]
+precono report --format FORMAT [--budget N] [options] FILE...
+precono profile validate|digest|trust ...
 precono migrate FILE
-precono fix [--unsafe] [--in-place] DIAGNOSTICS_FILE ARTIFACT_FILE...
+precono fix [--unsafe] [--in-place] [--diff] [--verify CHECK] DIAGNOSTICS_FILE ARTIFACT_FILE...
 precono schema [NAME]
 precono version
 ```
 
-Exit codes: `0` ok, `1` validation/parse error, `2` usage/IO error.
+Exit codes: `0` ok, `1` validation/parse error (or remaining verified diagnostics), `2` usage/IO error.
 - `migrate`: schema 0.1/0.2 → 0.3.0; `schema_version` → `0.3.0`; legacy Location `document` → `artifact`, `element_id` → `pointer` + `pointer_scheme: "element-id"`, `span {start,end}` → `range` offsets, `line`/`column` → point range; legacy keys removed.
-- `fix`: only `safe` fixes by default (`unsafe` with flag; `manual` never); Unicode scalar offsets `0 <= start <= end <= length`; absent/empty replacement deletes; overlapping edits and line/column-only ranges skipped; prints canonical JSON `{sources, applied, skipped}` and rewrites files with `--in-place`.
-- `collect --merge`: merges Diagnostic messages into one Diagnostics payload.
+- `fix`: only `safe` fixes by default (`unsafe` with flag; `manual` never); Unicode scalar offsets `0 <= start <= end <= length`; absent/empty replacement deletes; overlapping edits skipped; prints canonical JSON `{sources, applied, skipped}` and rewrites files with `--in-place`. `--diff` prints a unified diff without writing; `--in-place --verify CHECK` reruns a configured check and adds `verification` with `resolved`/`remaining`/`new` counts and keys, exiting `1` when remaining diagnostics match pre-fix keys.
+- `collect --merge`: merges Diagnostic messages into one Diagnostics payload; `--from sarif` and `--from github-annotations` ingest foreign artifacts.
+- Workflow commands (Rust reference CLI 0.1.5+): `run` presets `cargo-json`, `clippy`, `sarif`, `gcc`/`clang` (JSON or stderr text), `eslint`, `ruff`, `mypy`, `pyright`, `go-vet`; commands are argv arrays (no shell). `report` formats: `text`, `agent`, `github-annotations`, `junit`, `checkstyle`, `codeclimate`, `sarif`, `otlp-json`, `otlp-proto`. `collect`/`report`/`fix` share `.precono/config.json` checks and baseline flags: `--baseline FILE` (new content keys only unless `--include-unchanged`), `--update-baseline FILE`, `--diff-out FILE`, `--changed-files FILE`, `--diff-base REF`, plus classification boundary flags `--max-classification LEVEL` and `--redaction-mode redact|drop`. Baseline diff/update runs over the full diagnostic set before changed-file scoping.
+- Project config `.precono/config.json`: `config_version` (default 1), optional `baseline`, required `checks` map (`preset`, `command` argv array, optional `cwd`, `description`).
 
 ## MCP server (`precono-mcp`)
 
@@ -48,11 +55,14 @@ Client configuration:
 {
   "mcpServers": {
     "precono": {
-      "command": "precono-mcp"
+      "command": "precono-mcp",
+      "args": ["--workspace", ".", "--config", ".precono/config.json"]
     }
   }
 }
 ```
+
+Server options: `--workspace DIR`, `--config FILE`, `--allow-write` (off by default), `--timeout SECONDS`, `--max-output-bytes N`, `--profile`/`--registry`, `--max-classification`, `--redaction-mode`. Workspace tools read only the configured project, confine paths to the workspace root, run only argv commands declared in `.precono/config.json` (no shell), and enforce timeouts and output caps.
 
 Alternative: universal `precono-mcp-<version>.mcpb` bundle (macOS/Linux/Windows) on GitHub Releases, `cargo install precono`, or OCI image `ghcr.io/precono/precono-mcp:<version>`; MCP Registry name `io.github.precono/precono-mcp` (published MCPB package).
 
@@ -64,9 +74,17 @@ Tools:
 - `precono_fix` — `{diagnostics, sources, unsafe?}` → `{sources, applied, skipped}`.
 - `precono_agent_context` — `{diagnostics, budget?}` → `{context}`.
 - `precono_negotiate_schema` — `{offered, supported}` → `{version}`.
-- `precono_profile_trust` — `{profile, trusted_keys?, revoked_keyids?}` → `{trust}` (`unsigned`, `revoked`, `unknown_key`, `digest_mismatch`, `trusted`).
+- `precono_profile_trust` — `{profile, trusted_keys, revoked_keyids?}` → `{trust}` (`unsigned`, `revoked`, `unknown_key`, `digest_mismatch`, `trusted`).
 - `precono_ci_format` — `{diagnostics, format}` where format is `github_annotations`, `junit`, `checkstyle` or `codeclimate` → `{format, output}`.
 - `precono_schema` — `{target?}` → embedded schema targets or document.
+- `precono_list_checks` — list checks configured in `.precono/config.json`.
+- `precono_collect` — run configured checks and/or ingest SARIF/GitHub annotations in the workspace.
+- `precono_context` — budgeted agent context from workspace diagnostics, optionally baseline-filtered.
+- `precono_preview_fix` — read-only unified diff preview of safe fixes.
+- `precono_apply_fix` — dry-run by default; writes only safe fixes and only with `--allow-write` and user consent.
+- `precono_verify` — rerun a configured check and report resolved/remaining/new diagnostics.
+
+MCP tool-result diagnostics convention (PS 0003): return Precono `Diagnostics` in `structuredContent` with `schema_version: "0.3.0"`, text fallback in `content`, `isError` only for tool execution failures. See https://www.precono.org/docs/documents/mcp-diagnostics-convention.html.
 
 Resources: `precono://schema/0.3/<target>` for every embedded schema, vocabulary and manifest document.
 
@@ -94,7 +112,14 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 
 ## Streams and `preconod`
 
-`preconod` reads JSONL stream envelopes from stdin, `--input FILE...` or `--listen <unix-socket>`; evaluates `--policy FILE` (live reload, invalid reload keeps last valid policy), `--dedupe`, `--strict-errors`; sinks: `text://`, `jsonl://`, `sarif://`, `otlp://`, `otlp-http://HOST:PORT[/path]`, `otlp-proto://HOST:PORT[/path]`; flags `--dry-run`, `--explain`, `--metrics-json FILE`.
+`preconod` reads JSONL stream envelopes from stdin, `--input FILE...` or `--listen <unix-socket>`; evaluates `--policy FILE` (live reload, invalid reload keeps last valid policy), `--dedupe`, `--strict-errors`; sinks: `text://`, `jsonl://`, `sarif://`, `otlp://`, `agent://`, `github-annotations://`, `junit://`, `checkstyle://`, `codeclimate://`, `otlp-http://HOST:PORT[/path]`, `otlp-proto://HOST:PORT[/path]`; flags `--dry-run`, `--explain`, `--metrics-json FILE` (adds `redacted` and `classification_dropped`), `--max-classification LEVEL`, `--redaction-mode redact|drop`, `--sink-clearance URI=LEVEL` (repeatable). Classification order `public < internal < private < secret`; effective classification is the most restrictive of message, profile channel and profile extension labels; redaction replaces content fields with `[redacted]`, drop omits above-clearance messages per sink.
+
+## Workflows and case study
+
+- `precono run` normalizes real tools; `precono collect --from sarif|github-annotations` ingests artifacts; `precono report` renders text/agent/CI/SARIF/OTLP projections; baseline/delta and `--changed-files`/`--diff-base` scope new findings; `fix --diff` previews and `fix --in-place --verify` applies/verifies.
+- Adoption recipes: https://www.precono.org/recipes/
+- Interop comparison (SARIF vs LSP vs OpenTelemetry vs Precono): https://www.precono.org/interop/
+- Reproducible case-study benchmark: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/ (script `public/benchmark/case-study/case-study-benchmark.mjs`, fixture `public/benchmark/case-study/fixture`, results `public/benchmark/case-study/results.json`).
 
 ## Install
 
@@ -109,9 +134,13 @@ go get github.com/precono/precono-go   # Go
 ## More
 
 - Documentation: https://www.precono.org/guide/
+- Adoption recipes: https://www.precono.org/recipes/
+- Interop comparison: https://www.precono.org/interop/
+- Adoption case study: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/
 - Playground: https://www.precono.org/playground/
 - Schema reference: https://www.precono.org/schema/
 - Specification: https://www.precono.org/docs/
+- MCP diagnostics convention: https://www.precono.org/docs/documents/mcp-diagnostics-convention.html
 - Standards radar: https://www.precono.org/radar/
 - Agent Skill: https://github.com/precono/precono-skills
 - Conformance testsuite: https://github.com/precono/precono-testsuite

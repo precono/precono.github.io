@@ -1,0 +1,10 @@
+{
+  "profile": "clang",
+  "profile_version": "0.3.0",
+  "schema_version": "0.3.0",
+  "source": "clang",
+  "description": "Clang diagnostics normalized by the precono run clang preset.",
+  "code_prefixes": [
+    "CLANG_"
+  ]
+}

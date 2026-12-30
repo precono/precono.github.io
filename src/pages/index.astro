@@ -212,9 +212,20 @@ import Base from "../layouts/Base.astro";
             <span class="project-lang">mcp · agents</span>
             <h3>MCP server for agents</h3>
             <p><code>precono-mcp</code> speaks MCP 2026-07-28 and legacy
-            clients, exposing nine schema-grounded tools and embedded schema
-            resources — from release binaries, the universal MCPB bundle or
-            the MCP Registry.</p>
+            clients, exposing fifteen schema-grounded tools (including
+            workspace checks, budgeted context and consent-gated safe repair)
+            and embedded schema resources — from release binaries, the
+            universal MCPB bundle or the MCP Registry.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">recipes · interop</span>
+            <h3>Start from your role</h3>
+            <p><a href="/recipes/">Adoption recipes</a> for tool authors, CI
+            owners, AI agent users and regulated services; the
+            <a href="/interop/">SARIF vs LSP vs OpenTelemetry vs Precono</a>
+            guide; and a reproducible
+            <a href="/blog/2026-12-30-precono-adoption-case-study/">adoption
+            case study and benchmark</a>.</p>
           </article>
           <article class="project-card">
             <span class="project-lang">sarif · interop</span>
@@ -239,8 +250,12 @@ import Base from "../layouts/Base.astro";
           <code>validate</code>, <code>canonicalize</code>,
           <code>collect --merge</code>, <code>migrate</code>,
           <code>fix</code>, <code>schema [NAME]</code> and
-          <code>version</code>. Rust adds <code>preconod --policy FILE</code>
-          with text, JSONL, SARIF, OTLP, <code>otlp-http://</code> and
+          <code>version</code>. Rust adds the workflow CLI
+          (<code>run</code>, <code>collect --from</code>, <code>report</code>,
+          <code>profile</code>, baseline/delta, redaction and verified
+          <code>fix --diff/--verify</code>), <code>preconod --policy FILE</code>
+          with text, JSONL, SARIF, OTLP, agent, GitHub annotations, JUnit,
+          Checkstyle, Code Climate, <code>otlp-http://</code> and
           <code>otlp-proto://</code> sinks, plus live policy reload,
           <code>--dry-run</code>, <code>--explain</code> and
           <code>--metrics-json</code>, the <code>precono-lsp</code> 3.18

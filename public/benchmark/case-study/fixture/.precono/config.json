@@ -1,0 +1,27 @@
+{
+  "config_version": 1,
+  "baseline": ".precono/baseline.json",
+  "checks": {
+    "ruff": {
+      "preset": "ruff",
+      "command": ["ruff", "check", "--output-format", "json", "src"],
+      "description": "Ruff lint of src"
+    },
+    "mypy": {
+      "preset": "mypy",
+      "command": ["mypy", "--output", "json", "--no-error-summary", "src/typed.py"],
+      "description": "Mypy type check of src/typed.py"
+    },
+    "clang": {
+      "preset": "clang",
+      "command": ["clang", "-Wall", "-Wextra", "-fsyntax-only", "src/widget.c"],
+      "description": "Clang C syntax check of src/widget.c"
+    },
+    "cargo": {
+      "preset": "cargo-json",
+      "command": ["cargo", "check", "--message-format=json", "--offline"],
+      "cwd": "rust",
+      "description": "Cargo check of the fixture Rust crate"
+    }
+  }
+}
