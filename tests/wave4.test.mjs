@@ -35,7 +35,7 @@ function ensureBuilt() {
       "public/radar.json",
       "public/llms.txt",
       "public/llms-full.txt",
-      "src/content/blog/2026-12-30-precono-agent-native-wave.md",
+      "src/content/blog/2026-12-30-precono-0-3-0.md",
       "package.json",
     ].some((path) => statSync(path).mtimeMs > statSync(ARTIFACTS[0]).mtimeMs);
   if (needsBuild) {
@@ -244,11 +244,11 @@ describe("browser playground runtime (issue #9)", () => {
     }
   });
 
-  it("updates the home page and publishes the agent-native release notes", () => {
+  it("updates the home page and publishes the 0.3.0 release notes", () => {
     ensureBuilt();
     const home = readFileSync(join("dist", "index.html"), "utf8");
     for (const needle of [
-      "/blog/2026-12-30-precono-agent-native-wave/",
+      "/blog/2026-12-30-precono-0-3-0/",
       "precono-mcp",
       "from_sarif",
       "440",
@@ -261,7 +261,7 @@ describe("browser playground runtime (issue #9)", () => {
       assert.ok(home.includes(needle), `home page missing ${JSON.stringify(needle)}`);
     }
     const post = readFileSync(
-      join("dist", "blog", "2026-12-30-precono-agent-native-wave", "index.html"),
+      join("dist", "blog", "2026-12-30-precono-0-3-0", "index.html"),
       "utf8",
     );
     for (const needle of ["0.1.6", "0.1.4", "0.1.1", "0.1.0", "precono-mcp", "from_sarif"]) {
@@ -269,8 +269,8 @@ describe("browser playground runtime (issue #9)", () => {
     }
     const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
     assert.ok(
-      feed.includes("https://www.precono.org/blog/2026-12-30-precono-agent-native-wave/"),
-      "NewsML-G2 feed is missing the agent-native wave post",
+      feed.includes("https://www.precono.org/blog/2026-12-30-precono-0-3-0/"),
+      "NewsML-G2 feed is missing the 0.3.0 digest",
     );
   });
 });

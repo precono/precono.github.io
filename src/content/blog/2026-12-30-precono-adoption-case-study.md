@@ -31,6 +31,10 @@ warning:
 - clang (`CLANG_W_UNUSED_VARIABLE`, parsed from real compiler stderr)
 - cargo/rustc (`RUSTC_UNUSED_VARIABLES`)
 
+The fixture's files are small and fixed: `src/app.py` carries an unused import (ruff `F401`, with a safe fix), `src/other.py` an undefined name (`F821`, no fix), `src/typed.py` a mypy return-value error, `src/widget.c` a clang unused-variable warning, and `rust/src/main.rs` a rustc unused-variable warning under a dependency-free `rust/Cargo.toml`. The `.precono/config.json` file names the shared checks used by `precono run` and `precono fix --verify`.
+
+Each phase of the benchmark copies the fixture into a fresh temporary directory before invoking a tool, so the checked-in fixture is never modified and every phase starts from a clean state. The script drives the Rust CLI through its presets — `ruff`, `mypy`, `clang` and `cargo-json` — without a shell. In the recorded run ruff and mypy exited `1` with findings, while clang and cargo exited `0` with warnings only; the raw output they produced was 324, 55, 36 and 705 tokens respectively, and those numbers are recorded per tool in `results.json`.
+
 `precono run --preset <tool>` executed each tool without a shell and
 normalized its output to one schema-valid `Diagnostics` payload:
 
@@ -112,6 +116,8 @@ cd precono.github.io
 npm ci
 PRECONO_BIN="$(command -v precono)" node public/benchmark/case-study/case-study-benchmark.mjs --json --out public/benchmark/case-study/results.json
 ```
+
+The script reads the CLI path from `PRECONO_BIN` (default `precono`) and requires the Rust reference CLI 0.1.5+ with the `run`, `report`, `collect --from` and `fix --diff`/`--verify` verbs. The recorded run used Node v24.24.0 and `precono` 0.1.5 on macOS arm64; the exact tool versions and the methodology strings are stored in the `environment` and `methodology` objects at the top of `results.json`.
 
 Tools that are not installed are reported in `skipped_tools` rather than
 silently omitted. The recorded run had none skipped; exact tool versions are

@@ -294,7 +294,7 @@ describe("hosted profile index and wave-3 documentation (issue #7)", () => {
     }
   });
 
-  it("updates home-page cards and publishes the tooling-wave release notes", () => {
+  it("updates home-page cards and publishes the 0.3.0 digest", () => {
     ensureBuilt();
     const home = readFileSync(join("dist", "index.html"), "utf8");
     for (const needle of [
@@ -303,12 +303,12 @@ describe("hosted profile index and wave-3 documentation (issue #7)", () => {
       "precono-lsp",
       "440 cases",
       "Rust · Ruby · Python · TypeScript · Go",
-      "/blog/2026-12-30-precono-agent-native-wave/",
+      "/blog/2026-12-30-precono-0-3-0/",
     ]) {
       assert.ok(home.includes(needle), `home page is missing ${JSON.stringify(needle)}`);
     }
     const post = readFileSync(
-      join("dist", "blog", "2026-12-30-precono-tooling-wave", "index.html"),
+      join("dist", "blog", "2026-12-30-precono-0-3-0", "index.html"),
       "utf8",
     );
     for (const needle of ["0.1.5", "0.1.3", "0.1.0", "otlp-proto://", "precono-lsp"]) {
@@ -316,8 +316,8 @@ describe("hosted profile index and wave-3 documentation (issue #7)", () => {
     }
     const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
     assert.ok(
-      feed.includes("https://www.precono.org/blog/2026-12-30-precono-tooling-wave/"),
-      "NewsML-G2 feed is missing the tooling-wave post",
+      feed.includes("https://www.precono.org/blog/2026-12-30-precono-0-3-0/"),
+      "NewsML-G2 feed is missing the 0.3.0 digest",
     );
   });
 });
