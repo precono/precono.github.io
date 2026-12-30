@@ -1,0 +1,117 @@
+# Precono — full agent guide
+
+> Precono is the shared data model for harmonized diagnostics and logging channels in multi-library toolchains. This file is a compact, self-contained guide for AI agents. Canonical URLs: https://www.precono.org/schema/0.3/, https://www.precono.org/docs/, https://www.precono.org/guide/.
+
+## Contract summary (schema 0.3.0)
+
+- **Diagnostic**: JSON object with required `code` (`^[A-Z][A-Z0-9_]*$`), `severity` (`error`, `warning`, `info`, `hint`), `message` (string), `source` (`^[a-z][a-z0-9_]*$`). Optional: `schema_version`, `status` (`open`, `resolved`, `suppressed`), `classification` (`public`, `internal`, `private`, `secret`), `location`, `notes`, `related`, `fix`, `correlation_id`, `metadata`, `unmapped`.
+- **Location**: at least one of `artifact` (RFC 3986 URI reference), `range` (`start`/`end` positions with `offset` 0-based Unicode scalar values and/or `line`/`column` 1-based), `pointer` + `pointer_scheme`, `symbol`, `context`; profile extension fields are preserved.
+- **Fix**: `applicability` (`safe`, `unsafe`, `manual`), optional `confidence` (0–1), `rationale`, `links`, and `edits` (each a `location` plus optional `replacement`; absent/empty replacement deletes).
+- **Channel**: `name` (dot-namespaced, e.g. `acme.parse`), `level` (`trace`, `debug`, `info`, `warn`, `error`, `fatal`), `source`; optional `description`, `classification`, `schema_version`, `unmapped`.
+- **LogEvent**: `timestamp` (RFC 3339), `channel`, `level`; optional `message`, `attributes`, `classification`, `correlation_id`, `unmapped`.
+- **Diagnostics**: `diagnostics` array; optional `provenance` (`tool`, `schema_version`, `input_digest`, `correlation_id`, `produced_at`).
+- **StreamEnvelope**: JSONL record with `message` (Diagnostic, Channel, LogEvent or Diagnostics) and optional `seq`, `timestamp`, `correlation_id`, `process`.
+- **Policy**: `filter`, `routing`, `escalations`, `suppressions`, `sampling`, `budget` evaluated deterministically (most-specific wins; sampling from SHA-256 of canonical message).
+- **Defaults and unknown fields**: `schema_version` defaults to `0.3.0` on input and is always serialized; absent optionals stay absent; unknown top-level fields are captured in `unmapped` and written back at the top level (declared fields win); round-trips are idempotent.
+- **Canonical JSON**: RFC 8785 (JCS) — UTF-16 key ordering, ECMAScript number formatting, minimal string escaping.
+
+## Validation
+
+Validation errors are `{pointer, keyword, message}` where `pointer` is an RFC 6901 JSON Pointer (for a missing required property, the pointer of the missing property) and `keyword` is a JSON Schema keyword or a Precono extension keyword (`namespace`, `const`, `unregistered_source`, `undeclared_extension`, `unknown_code`, `deprecated_code`). Targets: `diagnostic`, `location`, `channel`, `log_event`, `diagnostics`, `provenance`, `stream_envelope`, `policy`, `profile`.
+
+Document target detection order (CLI/MCP): object with `message` object (and no `diagnostics`/`code`/`severity`/`name`/`level`/`source`) → `stream_envelope`; `diagnostics` → `diagnostics`; `severity` or `code` → `diagnostic`; `channel` or `timestamp` → `log_event`; `name` or (`level` and `source`) → `channel`; `tool` or `input_digest` → `provenance`; policy keys → `policy`.
+
+## CLI
+
+```sh
+precono validate [--profile FILE]... [--registry FILE]... [--strict] FILE...
+precono canonicalize FILE
+precono collect --merge [--profile FILE]... [--registry FILE]... [--strict] [--output FILE] FILE...
+precono migrate FILE
+precono fix [--unsafe] [--in-place] DIAGNOSTICS_FILE ARTIFACT_FILE...
+precono schema [NAME]
+precono version
+```
+
+Exit codes: `0` ok, `1` validation/parse error, `2` usage/IO error.
+- `migrate`: schema 0.1/0.2 → 0.3.0; `schema_version` → `0.3.0`; legacy Location `document` → `artifact`, `element_id` → `pointer` + `pointer_scheme: "element-id"`, `span {start,end}` → `range` offsets, `line`/`column` → point range; legacy keys removed.
+- `fix`: only `safe` fixes by default (`unsafe` with flag; `manual` never); Unicode scalar offsets `0 <= start <= end <= length`; absent/empty replacement deletes; overlapping edits and line/column-only ranges skipped; prints canonical JSON `{sources, applied, skipped}` and rewrites files with `--in-place`.
+- `collect --merge`: merges Diagnostic messages into one Diagnostics payload.
+
+## MCP server (`precono-mcp`)
+
+Stdio JSON-RPC 2.0 server supporting MCP 2026-07-28 (`server/discover`, per-request `_meta["io.modelcontextprotocol/protocolVersion"]`, `resultType`, `ttlMs`/`cacheScope`, `-32022` unsupported version errors) and legacy `initialize`/`ping`.
+
+Client configuration:
+
+```json
+{
+  "mcpServers": {
+    "precono": {
+      "command": "precono-mcp"
+    }
+  }
+}
+```
+
+Alternative: `docker run -i --rm ghcr.io/precono/precono-mcp:latest`; MCP Registry name `io.github.precono/precono-mcp`.
+
+Tools:
+
+- `precono_validate` — `{document, target?}` → `{valid, target, errors: [{pointer, keyword, message}]}`.
+- `precono_canonicalize` — `{document}` → `{canonical}`.
+- `precono_migrate` — `{document}` → migrated document.
+- `precono_fix` — `{diagnostics, sources, unsafe?}` → `{sources, applied, skipped}`.
+- `precono_agent_context` — `{diagnostics, budget?}` → `{context}`.
+- `precono_negotiate_schema` — `{offered, supported}` → `{version}`.
+- `precono_profile_trust` — `{profile, trusted_keys?, revoked_keyids?}` → `{trust}` (`unsigned`, `revoked`, `unknown_key`, `digest_mismatch`, `trusted`).
+- `precono_ci_format` — `{diagnostics, format}` where format is `github_annotations`, `junit`, `checkstyle` or `codeclimate` → `{format, output}`.
+- `precono_schema` — `{target?}` → embedded schema targets or document.
+
+Resources: `precono://schema/0.3/<target>` for every embedded schema, vocabulary and manifest document.
+
+## Language server (`precono-lsp`)
+
+LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; pull diagnostics (`textDocument/diagnostic`, `workspace/diagnostic`) plus push fallback (`textDocument/publishDiagnostics`) for clients without pull support; source-mapped ranges from JSON pointers; parse errors at line/column; diagnostics carry `code` = schema keyword, `codeDescription` linking to the schema reference and `data: {pointer, keyword}`; `textDocument/codeAction` returns quickfix `WorkspaceEdit` changes from `Diagnostic.fix.edits` with `isPreferred: true` for safe fixes. The `precono-vscode` extension is a client; VSIX artifacts are attached to its GitHub releases.
+
+## SARIF 2.1.0
+
+- `to_sarif(diagnostics, documents?)` projects diagnostics to SARIF 2.1.0 (validated against the official OASIS schema in CI).
+- `from_sarif(sarif)` ingests a SARIF 2.1.0 log object or array of logs into `{schema_version: "0.3.0", diagnostics: [...]}`:
+  - source normalized from `run.tool.driver.name` (fallback `sarif`), lowercase snake ASCII with `sarif_` prefix when needed;
+  - code normalized from `result.ruleId` or `rules[ruleIndex].id` (uppercase snake, `SARIF_UNKNOWN` fallback, `SARIF_` prefix when needed); original rule id preserved in `metadata.sarif_rule_id` when different;
+  - skip `kind` `pass`/`notApplicable`; severity from `level` (or rule default, else `warning`): error→error, warning→warning, note→info, none→hint;
+  - message fallback: result message text/markdown → rule shortDescription text/markdown → code;
+  - first location: `artifactLocation.uri` → `artifact`, `region` line/column → `range`;
+  - non-empty `suppressions` → `status: "suppressed"`; `relatedLocations` → `related`; first fix → `apply_fixes`-style `unsafe` fix with rationale and edits.
+- CI-native outputs: `to_github_annotations`, `to_junit`, `to_checkstyle`, `to_codeclimate`.
+
+## Federation, profiles and trust
+
+- `negotiate_schema(offered, supported)` → highest common numeric `MAJOR.MINOR` (`"0.10"` > `"0.9"`) or `null`; non `MAJOR.MINOR.PATCH` entries ignored.
+- `profile_trust(profile, trusted_keys, revoked_keyids)` precedence: `unsigned`, `revoked`, `unknown_key`, `digest_mismatch`, `trusted`. `profile_digest` is SHA-256 of RFC 8785 canonical JSON of the profile without `signature`; hosted digests at https://www.precono.org/schema/0.3/profiles/index.json.
+- Profiles declare `source`, `code_prefixes`, `codes`, `extensions`, `channels`; extensions live in `metadata` as `<profile>.<attribute>`; code entries may carry `deprecated`, `replacement`, `aliases`.
+
+## Streams and `preconod`
+
+`preconod` reads JSONL stream envelopes from stdin, `--input FILE...` or `--listen <unix-socket>`; evaluates `--policy FILE` (live reload, invalid reload keeps last valid policy), `--dedupe`, `--strict-errors`; sinks: `text://`, `jsonl://`, `sarif://`, `otlp://`, `otlp-http://HOST:PORT[/path]`, `otlp-proto://HOST:PORT[/path]`; flags `--dry-run`, `--explain`, `--metrics-json FILE`.
+
+## Install
+
+```sh
+gem install precono                    # Ruby
+cargo add precono                      # Rust (also precono, preconod, precono-lsp, precono-mcp binaries)
+pip install precono                    # Python
+npm install precono                    # TypeScript (also precono/browser)
+go get github.com/precono/precono-go   # Go
+```
+
+## More
+
+- Documentation: https://www.precono.org/guide/
+- Playground: https://www.precono.org/playground/
+- Schema reference: https://www.precono.org/schema/
+- Specification: https://www.precono.org/docs/
+- Standards radar: https://www.precono.org/radar/
+- Agent Skill: https://github.com/precono/precono-skills
+- Conformance testsuite: https://github.com/precono/precono-testsuite

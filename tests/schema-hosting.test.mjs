@@ -292,9 +292,9 @@ describe("hosted profile index and wave-3 documentation (issue #7)", () => {
       "precono-go",
       "precono-vscode",
       "precono-lsp",
-      "428 cases",
+      "440 cases",
       "Rust · Ruby · Python · TypeScript · Go",
-      "/blog/2026-12-30-precono-tooling-wave/",
+      "/blog/2026-12-30-precono-agent-native-wave/",
     ]) {
       assert.ok(home.includes(needle), `home page is missing ${JSON.stringify(needle)}`);
     }

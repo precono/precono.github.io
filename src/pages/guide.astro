@@ -427,30 +427,106 @@ precono version</code></pre>
           </ul>
         </section>
 
+        <section class="guide-section" id="mcp">
+          <h2>MCP server for agents</h2>
+          <p>
+            <code>precono-mcp</code> (shipped by the Rust runtime) is a stdio
+            Model Context Protocol server supporting the stateless MCP
+            2026-07-28 revision and legacy clients. It gives coding agents
+            schema-grounded tools and embedded schema resources:
+          </p>
+          <ul>
+            <li><strong>Tools</strong>:
+            <code>precono_validate</code>, <code>precono_canonicalize</code>,
+            <code>precono_migrate</code>, <code>precono_fix</code>,
+            <code>precono_agent_context</code>,
+            <code>precono_negotiate_schema</code>,
+            <code>precono_profile_trust</code>,
+            <code>precono_ci_format</code> and <code>precono_schema</code>.
+            Each declares JSON Schema 2020-12 input/output schemas and read-only
+            annotations.</li>
+            <li><strong>Resources</strong>:
+            <code>precono://schema/0.3/&lt;target&gt;</code> for every embedded
+            schema, vocabulary and manifest document.</li>
+            <li><strong>Protocol</strong>: modern clients use
+            <code>server/discover</code>, per-request <code>_meta</code>
+            protocol version and <code>resultType</code>/<code>ttlMs</code>/<code>cacheScope</code>;
+            legacy clients use <code>initialize</code> and <code>ping</code>.</li>
+            <li><strong>Distribution</strong>: <code>precono-mcp</code> ships
+            in release archives and crate installs, as
+            <code>ghcr.io/precono/precono-mcp</code>, and in the MCP Registry
+            as <code>io.github.precono/precono-mcp</code>.</li>
+          </ul>
+<pre><code>&#123;
+  <span class="k">"mcpServers"</span>: &#123;
+    <span class="k">"precono"</span>: &#123; <span class="k">"command"</span>: <span class="s">"precono-mcp"</span> &#125;
+  &#125;
+&#125;</code></pre>
+          <p>
+            Try the operations interactively in the
+            <a href="/playground/">playground</a> or install the
+            <a href="https://github.com/precono/precono-skills">Precono Agent Skill</a>.
+          </p>
+        </section>
+
         <section class="guide-section" id="editor">
           <h2>Language server &amp; editor support</h2>
           <p>
             <code>precono-lsp</code> (shipped by the Rust runtime) is a stdio
-            JSON-RPC 2.0 Language Server Protocol server. It supports
-            <code>initialize</code> (full document sync, code action provider),
-            <code>shutdown</code>, <code>exit</code>,
-            <code>textDocument/didOpen</code>/<code>didChange</code>/<code>didClose</code>
-            — publishing validation diagnostics for JSON documents using the
-            canonical CLI document-target detection — and
-            <code>textDocument/codeAction</code>, returning quickfix
-            <code>WorkspaceEdit</code> changes built from
-            <code>Diagnostic.fix.edits</code>.
+            JSON-RPC 2.0 Language Server Protocol 3.18 server:
           </p>
+          <ul>
+            <li><strong>Sync</strong>: incremental document sync with UTF-16
+            positions and multiple changes per notification
+            (<code>didOpen</code>, <code>didChange</code>,
+            <code>didClose</code>).</li>
+            <li><strong>Diagnostics</strong>: pull diagnostics via
+            <code>textDocument/diagnostic</code> and
+            <code>workspace/diagnostic</code> for clients that advertise the
+            capability, with push
+            <code>textDocument/publishDiagnostics</code> fallback for older
+            clients. Errors carry JSON-pointer source ranges, parse errors at
+            their line/column, <code>code</code> = schema keyword,
+            <code>codeDescription</code> linking to the schema reference and
+            <code>data: &#123;pointer, keyword&#125;</code>.</li>
+            <li><strong>Quickfixes</strong>: <code>textDocument/codeAction</code>
+            returns <code>WorkspaceEdit</code> changes from
+            <code>Diagnostic.fix.edits</code>, with <code>isPreferred: true</code>
+            for safe fixes.</li>
+          </ul>
           <p>
             The <a href="https://github.com/precono/precono-vscode">precono-vscode</a>
-            extension is a client for it: validation diagnostics and quickfix
-            code actions in the editor, with the <code>precono.lspPath</code>
-            setting (default <code>precono-lsp</code>). Prebuilt
+            extension is a client for it; VSIX artifacts are attached to its
+            GitHub releases. Configure <code>precono.lspPath</code> (default
+            <code>precono-lsp</code>). Prebuilt
             <code>precono-lsp</code> binaries are attached to
             <a href="https://github.com/precono/precono-rs/releases">precono-rs releases</a>
             (<code>precono-&lt;version&gt;-&lt;target&gt;.tar.gz</code>), or
             install with <code>cargo install precono</code>.
           </p>
+        </section>
+
+        <section class="guide-section" id="adoption">
+          <h2>Playground, Agent Skill &amp; standards radar</h2>
+          <ul>
+            <li><strong>Playground</strong>:
+            <a href="/playground/"><code>/playground/</code></a> runs
+            <code>precono/browser</code> entirely client-side — validate,
+            canonicalize, migrate, apply fixes, agent context, CI outputs and
+            SARIF import.</li>
+            <li><strong>Agent guides</strong>:
+            <a href="/llms.txt"><code>/llms.txt</code></a> and
+            <a href="/llms-full.txt"><code>/llms-full.txt</code></a> give
+            agents a compact, linkable map of the contract.</li>
+            <li><strong>Agent Skill</strong>:
+            <a href="https://github.com/precono/precono-skills">precono-skills</a>
+            ships <code>skills/precono/SKILL.md</code> for agent platforms.</li>
+            <li><strong>Standards radar</strong>:
+            <a href="/radar/"><code>/radar/</code></a> and
+            <a href="/radar.json"><code>/radar.json</code></a> track MCP
+            2026-07-28, LSP 3.18, SARIF 2.2, OpenTelemetry GenAI/MCP
+            conventions, Agent Skills, llms.txt and ACP.</li>
+          </ul>
         </section>
 
         <section class="guide-section" id="derived">
@@ -537,11 +613,54 @@ precono version</code></pre>
           <ul>
             <li><strong>JSON</strong> — canonical serialization, NDJSON for streams.</li>
             <li><strong>Text presenter</strong> — <code>file:line:col: severity[CODE]: message</code>.</li>
-            <li><strong>SARIF 2.1.0</strong> — <code>ruleId</code>, <code>level</code>, <code>physicalLocation</code>, <code>properties</code>.</li>
+            <li><strong>SARIF 2.1.0</strong> — <code>to_sarif</code> projects to
+            SARIF 2.1.0 (<code>ruleId</code>, <code>level</code>,
+            <code>physicalLocation</code>, <code>properties</code>);
+            <code>from_sarif</code> ingests SARIF logs (see
+            <a href="#sarif">SARIF ingestion</a>).</li>
             <li><strong>LSP</strong> — severity 1–4, 0-based ranges, <code>code</code>, <code>source</code>, <code>relatedInformation</code>.</li>
             <li><strong>OCSF-style mapping</strong> — <code>severity_id</code>, <code>status_id</code>, <code>correlation_uid</code>, <code>unmapped</code>.</li>
           </ul>
           <p>See the <a href="/docs/">specification</a> for the mapping tables.</p>
+        </section>
+
+        <section class="guide-section" id="sarif">
+          <h2>SARIF ingestion</h2>
+          <p>
+            <code>from_sarif(sarif)</code> converts a SARIF 2.1.0 log object —
+            or an array of logs — into a Precono <code>Diagnostics</code>
+            payload <code>&#123;schema_version: "0.3.0", diagnostics:
+            [...]&#125;</code>, so existing linters and analyzers can feed the
+            same neutral model:
+          </p>
+          <ul>
+            <li><strong>Source</strong>: normalized from
+            <code>run.tool.driver.name</code> (fallback <code>sarif</code>) to
+            a lowercase snake identifier, with <code>sarif_</code> prefixed
+            when needed.</li>
+            <li><strong>Code</strong>: normalized from <code>result.ruleId</code>
+            or <code>rules[ruleIndex].id</code> to an uppercase code
+            (<code>SARIF_UNKNOWN</code> fallback, <code>SARIF_</code> prefix
+            when needed); when normalization changes the id, the original is
+            preserved in <code>metadata.sarif_rule_id</code>.</li>
+            <li><strong>Kind &amp; severity</strong>: <code>pass</code> and
+            <code>notApplicable</code> results are skipped; severity comes from
+            <code>level</code> (or the rule default, else <code>warning</code>)
+            with <code>error → error</code>, <code>warning → warning</code>,
+            <code>note → info</code>, <code>none → hint</code>.</li>
+            <li><strong>Location, fixes &amp; related</strong>: the first
+            location maps <code>artifactLocation.uri</code> and
+            <code>region</code> line/column ranges; suppressions set
+            <code>status: "suppressed"</code>; <code>relatedLocations</code>
+            become <code>related</code>; the first SARIF fix becomes an
+            <code>unsafe</code> Precono fix whose edits come from
+            replacements with a valid <code>deletedRegion</code>.</li>
+          </ul>
+          <p>
+            Project the other direction with <code>to_sarif</code>; both are
+            pinned by the shared <code>sarif_import</code> and
+            <code>projections</code> conformance vectors.
+          </p>
         </section>
 
         <section class="guide-section" id="resources">
@@ -553,6 +672,8 @@ precono version</code></pre>
             <li><a href="https://github.com/precono/precono-testsuite">precono-testsuite</a> — shared conformance vectors.</li>
             <li><a href="https://github.com/precono/precono-rs">precono-rs</a>, <a href="https://github.com/precono/precono-ruby">precono-ruby</a>, <a href="https://github.com/precono/precono-python">precono-python</a>, <a href="https://github.com/precono/precono-ts">precono-ts</a>, <a href="https://github.com/precono/precono-go">precono-go</a> — runtimes.</li>
             <li><a href="https://github.com/precono/precono-vscode">precono-vscode</a> — VS Code extension for <code>precono-lsp</code>.</li>
+            <li><a href="https://github.com/precono/precono-skills">precono-skills</a> — Agent Skill for <code>precono-mcp</code>, the CLI and SARIF workflows.</li>
+            <li><a href="/playground/">Playground</a>, <a href="/llms.txt"><code>/llms.txt</code></a>, <a href="/llms-full.txt"><code>/llms-full.txt</code></a>, <a href="/radar/">standards radar</a>.</li>
           </ul>
         </section>
       </div>
@@ -573,13 +694,16 @@ precono version</code></pre>
           <li><a href="#cli">Command-line interface</a></li>
           <li><a href="#fixes">Fixes &amp; migration</a></li>
           <li><a href="#agent">Agent context &amp; CI outputs</a></li>
+          <li><a href="#mcp">MCP server for agents</a></li>
           <li><a href="#editor">Language server &amp; editor support</a></li>
+          <li><a href="#adoption">Playground, Agent Skill &amp; standards radar</a></li>
           <li><a href="#derived">Derived computations &amp; projections</a></li>
           <li><a href="#browser">Browser &amp; edge</a></li>
           <li><a href="#go">Go runtime</a></li>
           <li><a href="#versioning">Versioning</a></li>
           <li><a href="#ractor">Ractor safety</a></li>
           <li><a href="#adapters">Export adapters</a></li>
+          <li><a href="#sarif">SARIF ingestion</a></li>
           <li><a href="#resources">Resources</a></li>
         </ol>
       </aside>

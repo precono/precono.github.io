@@ -1,0 +1,147 @@
+{
+  "last_reviewed": "2026-12-30",
+  "owner": "Precono maintainers",
+  "review_cadence": "monthly",
+  "sources": [
+    "primary specifications, changelogs, registries and release notes"
+  ],
+  "standards": [
+    {
+      "id": "mcp-protocol",
+      "name": "Model Context Protocol (MCP)",
+      "current": "2026-07-28 (stateless core)",
+      "status": "stable",
+      "alignment": "adopted",
+      "support": "precono-mcp implements server/discover, per-request protocolVersion, resultType, ttlMs/cacheScope, -32022 version errors and legacy initialize clients, with 9 tools and embedded schema resources.",
+      "sources": [
+        "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+        "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio"
+      ]
+    },
+    {
+      "id": "mcp-registry",
+      "name": "Official MCP Registry",
+      "current": "server.json schema 2025-12-11 (preview)",
+      "status": "preview",
+      "alignment": "adopted",
+      "support": "server.json (io.github.precono/precono-mcp), GHCR OCI image labelled io.modelcontextprotocol.server.name, and GitHub OIDC publishing workflow.",
+      "sources": [
+        "https://modelcontextprotocol.io/registry",
+        "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+      ]
+    },
+    {
+      "id": "mcp-extensions",
+      "name": "MCP official extensions (Apps, Server Cards, Tasks, Skills)",
+      "current": "MCP Apps stable; Server Cards, Tasks and Skills beta",
+      "status": "beta",
+      "alignment": "tracked",
+      "support": "No extension dependency in the core server; extensions are evaluated as they stabilize and as client adoption grows.",
+      "sources": [
+        "https://modelcontextprotocol.io/extensions/overview"
+      ]
+    },
+    {
+      "id": "lsp",
+      "name": "Language Server Protocol (LSP)",
+      "current": "3.18 (2026-06-04)",
+      "status": "stable",
+      "alignment": "adopted",
+      "support": "precono-lsp: incremental UTF-16 document sync, pull diagnostics (textDocument/diagnostic, workspace/diagnostic), source-mapped ranges, codeDescription/data and preferred safe quickfixes; precono-vscode ships a VSIX.",
+      "sources": [
+        "https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/"
+      ]
+    },
+    {
+      "id": "sarif",
+      "name": "SARIF",
+      "current": "2.1.0 (Errata 01); 2.2 CSD01 (2026-10-09)",
+      "status": "stable 2.1.0; 2.2 draft",
+      "alignment": "adopted 2.1.0; tracking 2.2",
+      "support": "to_sarif and from_sarif (SARIF 2.1.0 ingestion) with official OASIS schema validation in CI; SARIF 2.2 output is deferred until the specification is final.",
+      "sources": [
+        "https://docs.oasis-open.org/sarif/sarif/v2.2/csd01/sarif-v2.2-csd01.pdf",
+        "https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html"
+      ]
+    },
+    {
+      "id": "otel-logs",
+      "name": "OpenTelemetry Logs & OTLP",
+      "current": "OTLP proto 1.10.0; Profiles alpha (2026-03-26)",
+      "status": "stable logs; alpha profiles",
+      "alignment": "adopted logs; tracking profiles",
+      "support": "to_otlp, otlp_protobuf (ExportLogsServiceRequest), otlp-http:// and otlp-proto:// sinks with schema URL https://precono.org/schema/0.3/; Profiles is still Alpha.",
+      "sources": [
+        "https://opentelemetry.io/docs/specs/otlp/",
+        "https://opentelemetry.io/blog/2026/profiles-alpha/"
+      ]
+    },
+    {
+      "id": "otel-genai",
+      "name": "OpenTelemetry GenAI semantic conventions",
+      "current": "semantic-conventions-genai v0.1.0 (2026-11-21)",
+      "status": "development",
+      "alignment": "tracked",
+      "support": "All GenAI conventions remain Development; Precono keeps a neutral model and tracks the attribute/event shapes for future adapters.",
+      "sources": [
+        "https://github.com/open-telemetry/semantic-conventions-genai"
+      ]
+    },
+    {
+      "id": "otel-mcp",
+      "name": "OpenTelemetry MCP semantic conventions",
+      "current": "Development (semantic-conventions-genai)",
+      "status": "development",
+      "alignment": "tracked",
+      "support": "Tracks mcp.server/mcp.client spans, four duration histograms and _meta trace context propagation; the core server stays dependency-free.",
+      "sources": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/mcp/README.md"
+      ]
+    },
+    {
+      "id": "agent-skills",
+      "name": "Agent Skills (SKILL.md)",
+      "current": "Donated to the Agentic AI Foundation 2026-10-22",
+      "status": "open standard",
+      "alignment": "adopted",
+      "support": "precono-skills ships skills/precono/SKILL.md with base frontmatter fields, validated in CI.",
+      "sources": [
+        "https://agentskills.io/",
+        "https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation"
+      ]
+    },
+    {
+      "id": "llms-txt",
+      "name": "llms.txt",
+      "current": "v2.1 convention (Nov 2026)",
+      "status": "convention",
+      "alignment": "adopted",
+      "support": "/llms.txt (site guide for agents) and /llms-full.txt (full contract summary).",
+      "sources": [
+        "https://llmstxt.org/"
+      ]
+    },
+    {
+      "id": "acp",
+      "name": "Agent Client Protocol (ACP)",
+      "current": "v0.13.x (evolving, 2026)",
+      "status": "evolving",
+      "alignment": "tracked",
+      "support": "Precono integrates through LSP 3.18 and MCP; ACP agents can invoke precono-mcp and precono-lsp without a separate adapter.",
+      "sources": [
+        "https://agentclientprotocol.com/"
+      ]
+    },
+    {
+      "id": "json-schema",
+      "name": "JSON Schema",
+      "current": "2020-12",
+      "status": "stable",
+      "alignment": "adopted",
+      "support": "Schema 0.3.0 documents and every MCP tool inputSchema/outputSchema use JSON Schema 2020-12.",
+      "sources": [
+        "https://json-schema.org/draft/2020-12"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Precono
+
+> Precono is the shared data model for harmonized diagnostics and logging channels in multi-library toolchains: one JSON Schema contract (0.3.0), per-library profiles, five stdlib-only runtimes and a shared conformance testsuite.
+
+Base URL: https://www.precono.org
+
+## Canonical schema and vocabulary
+
+- [Schema reference](https://www.precono.org/schema/): targets, shared enums, dictionary codes and profiles.
+- [Diagnostic schema](https://www.precono.org/schema/0.3/diagnostic.schema.json)
+- [Location schema](https://www.precono.org/schema/0.3/location.schema.json)
+- [Enums](https://www.precono.org/schema/0.3/enums.json)
+- [Dictionary](https://www.precono.org/schema/0.3/dictionary.json)
+- [Hosted profile index](https://www.precono.org/schema/0.3/profiles/index.json)
+- [JSON-LD context](https://www.precono.org/ns/0.3/context.jsonld)
+
+## Guides and tools
+
+- [Documentation](https://www.precono.org/guide/): quick start, validation, profiles, federation, fixes, migration, MCP, LSP and SARIF.
+- [Playground](https://www.precono.org/playground/): validate, canonicalize, migrate and fix documents in the browser.
+- [Specification (PS 0001)](https://www.precono.org/docs/): normative contract.
+- [Standards radar](https://www.precono.org/radar/): tracked standards and Precono alignment.
+- [Full agent guide](https://www.precono.org/llms-full.txt)
+
+## Agent integrations
+
+- [MCP server](https://github.com/precono/precono-rs): `precono-mcp` stdio server for MCP 2026-07-28 and legacy clients; OCI image `ghcr.io/precono/precono-mcp`; registry name `io.github.precono/precono-mcp`.
+- [Language server](https://github.com/precono/precono-rs): `precono-lsp` LSP 3.18 server (pull diagnostics, incremental sync, quickfix code actions).
+- [VS Code extension](https://github.com/precono/precono-vscode)
+- [Agent Skill](https://github.com/precono/precono-skills): `skills/precono/SKILL.md`
+
+## Runtimes
+
+- [precono-rs](https://github.com/precono/precono-rs): Rust crate, `precono` CLI, `preconod`, `precono-lsp`, `precono-mcp`
+- [precono-ruby](https://github.com/precono/precono-ruby): Ruby gem `precono`
+- [precono-python](https://github.com/precono/precono-python): Python package `precono`
+- [precono-ts](https://github.com/precono/precono-ts): TypeScript package `precono` (including `precono/browser`)
+- [precono-go](https://github.com/precono/precono-go): Go module `github.com/precono/precono-go`
+- [Conformance testsuite](https://github.com/precono/precono-testsuite)
+- [Schema repository](https://github.com/precono/precono-schema)
+
+## Optional
+
+- [Blog and release notes](https://www.precono.org/blog/)
+- [About](https://www.precono.org/about/)
