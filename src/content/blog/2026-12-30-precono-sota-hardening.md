@@ -11,6 +11,14 @@ and agent runtime around it. **Rust `precono` 0.1.6** ships the changes, with
 matching updates to PS 0001, PS 0003, the Agent Skill (0.1.2) and the site
 recipes and agent guides.
 
+Because the schema does not move, documents, profiles and diagnostics written
+for 0.3.0 keep the same meaning. What changes is the software that runs the
+workflow around them: the Rust reference CLI, the MCP server and the
+collector `preconod`. The theme across all of it is that a check configuration
+is repository-controlled code and a release artifact is untrusted until it is
+verified: a harden release makes those boundaries explicit, opt-in where an
+action is risky, and verified where an artifact crosses a trust boundary.
+
 - Crates/archives: `cargo install precono --version 0.1.6` (or GitHub release
   archives plus `SHA256SUMS`)
 - MCP bundle: `precono-mcp-0.1.6.mcpb`
@@ -43,6 +51,16 @@ trust boundary explicit:
 > their project config. Stdio remains the default transport and all in-memory
 > tools are unchanged.
 
+The controls work together. The environment scrub stops a check process from
+reading credentials it has no business reading; `--allow-exec` keeps an MCP
+client from triggering configured checks it did not agree to run; and
+`--trusted-config-sha256` pins the exact configuration those checks run from,
+so a configuration edited between review and execution fails closed before
+anything is started. `precono_apply_fix` is gated the same way, on writes
+rather than execution: `--allow-write` must be set, only `safe` fixes are
+applied, and the multi-file write is transactional — if a later file fails to
+write, the earlier files are rolled back rather than left half-applied.
+
 ## Verified releases and supply chain
 
 - Releases publish a `SHA256SUMS` asset covering every archive, MCPB bundle,
@@ -58,6 +76,16 @@ trust boundary explicit:
 
 ## Redaction coverage and Action boundary controls
 
+The redaction boundary is there so a diagnostic can leave a process without
+carrying content it is not cleared to carry. In a hardening release the
+coverage matters as much as the boundary: a classifier is only useful if it
+covers the fields that actually hold text. Every content-bearing field is
+now schema-preserving redacted — `message`, `notes`, `description`, `metadata`
+and `attributes`, metadata and attribute *keys* as well as their values,
+`related` diagnostic messages, `location.context` snippets and the `fix`
+payload. A diagnostic with a redacted field is still a valid diagnostic; it
+simply says `[redacted]` where the text was.
+
 Classification redaction is now schema-preserving across all content-bearing
 fields:
 
@@ -72,7 +100,9 @@ applies the boundary before annotations, summaries, SARIF and fix previews.
 ## `precono-mcp`: prompts, precise schemas, structured errors and HTTP
 
 - **Precise output schemas**: every one of the 15 tools now has a specific
-  JSON Schema 2020-12 `outputSchema` instead of a generic object.
+  JSON Schema 2020-12 `outputSchema` instead of a generic object. A client can
+  validate a tool result against the schema it was told about, and a tool
+  that changes its output shape has to change the declaration with it.
 - **PS 0003 errors**: execution errors return `isError: true` with a valid
   Precono `Diagnostics` payload (`source: "mcp"`, `code: "MCP_TOOL_ERROR"`,
   `severity: "error"`) in `structuredContent`, plus text fallback.
@@ -87,6 +117,24 @@ applies the boundary before annotations, summaries, SARIF and fix previews.
   Terminate TLS at a reverse proxy.
 
 ## Repair workflow and custom adapters
+
+The repair loop closes the gap between "a diagnostic has a safe fix" and "the
+finding is gone". `precono fix --verify` now treats a new regression the same
+way it treats a remaining diagnostic: it fails the command. `precono repair`
+runs the loop to a fixed point over a named check — apply the safe fixes in
+place transactionally, rerun the check, verify — for up to `--max-rounds`
+rounds (three by default). Its JSON report records the rounds, the applied
+and skipped fixes, the resolved, remaining and new counts with their keys,
+the changed files and the per-round detail, and the command exits `1` when
+diagnostics remain or a new regression appears.
+
+Custom adapters keep the same loop available for a tool that Precono does not
+know. A check entry with `"preset": "custom"` declares an `adapter` — `json`
+(root array or an `items` dot-path), `jsonl`, or `regex` with named captures —
+and maps its fields onto the diagnostic model: `code`, `message`, `severity`,
+`file`, `line`, `column`, `end_line`, `end_column` and `notes`, with a
+configurable source, code prefix, default severity and stream. No engine
+change is needed to normalize a new tool.
 
 - `precono fix --verify` now fails on **new regressions** as well as remaining
   pre-fix diagnostics.
@@ -104,7 +152,8 @@ applies the boundary before annotations, summaries, SARIF and fix previews.
 OTLP HTTP/JSON and protobuf sinks now support `--http-retries` (default 2)
 with `--http-retry-delay-ms` backoff for connect/timeout errors and HTTP
 429/5xx responses, plus repeatable `--http-header NAME=VALUE` for
-authentication headers. Invalid header names or CR/LF values are rejected.
+authentication headers. Invalid header names or CR/LF values are rejected,
+so a header value cannot inject a second request into the stream.
 
 ## Conformance classes and governance
 
