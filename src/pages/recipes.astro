@@ -97,12 +97,14 @@ precono report --format sarif --baseline .precono/baseline.json \\
 precono report --format agent --budget 500 --baseline .precono/baseline.json \\
   --diff-base origin/main precono.json`;
 
-const actionExample = `- uses: precono/precono-rs@v0.1.5
+const actionExample = `- uses: precono/precono-rs@v0.1.6
   with:
     mode: collect
     config: .precono/config.json
     baseline: .precono/baseline.json
     update-baseline: "false"
+    max-classification: internal
+    redaction-mode: redact
     fix: "true"
     fail-on: error
     out-dir: precono-out
@@ -124,7 +126,8 @@ npx skills add precono/precono-skills
 precono run --all-checks --output precono.json
 precono report --format agent --budget 400 precono.json
 precono fix --diff precono.json src/app.py
-precono fix --in-place --verify lint precono.json src/app.py`;
+precono fix --in-place --verify lint precono.json src/app.py
+precono repair --check lint --max-rounds 3 --config .precono/config.json`;
 
 const enterpriseCommands = `# Streams: enforce classification per sink and keep metrics for audit
 preconod --input events.jsonl \\
@@ -168,7 +171,7 @@ const policyExample = `{
         <code>collect --from</code>, <code>report</code>,
         <code>profile</code>, baseline/delta, classification redaction and
         verified repair plus MCP workspace tools) ship in the Rust reference
-        runtime <code>0.1.5+</code>. New to the model? Read the
+        runtime <code>0.1.6+</code>. New to the model? Read the
         <a href="/guide/">documentation</a> first, or see the
         <a href="/interop/">interop comparison</a>.
       </p>
@@ -205,6 +208,16 @@ const policyExample = `{
       </p>
       <p>Minimal project configuration at <code>.precono/config.json</code>:</p>
       <pre><code>{ciConfig}</code></pre>
+      <p>
+        Custom tools can declare a <code>"preset": "custom"</code> check with a
+        declarative <code>adapter</code> (<code>format</code>
+        <code>json</code>/<code>jsonl</code>/<code>regex</code>, dot-path or
+        named-capture <code>fields</code>, optional <code>source</code>,
+        <code>code_prefix</code>, <code>default_severity</code> and
+        <code>stream</code>) instead of adding engine code. Configured check
+        commands run with a scrubbed environment (tokens and cloud/CI secrets
+        are not inherited).
+      </p>
       <pre><code>{ciCommands}</code></pre>
       <p>Or use the composite GitHub Action in <code>precono/precono-rs</code>:</p>
       <pre><code>{actionExample}</code></pre>
@@ -225,10 +238,18 @@ const policyExample = `{
         able to apply safe fixes after your confirmation.
       </p>
       <pre><code>{mcpConfig}</code></pre>
+      <p>
+        Add <code>--allow-exec</code> only after reviewing
+        <code>.precono/config.json</code>; pin the reviewed file with
+        <code>--trusted-config-sha256 HASH</code>. For remote use:
+        <code>PRECONO_MCP_TOKEN=… precono-mcp --http 127.0.0.1:8765 --workspace . --allow-exec</code>
+        (TLS behind a reverse proxy).
+      </p>
       <pre><code>{agentCommands}</code></pre>
       <ul>
-        <li>Typical loop: <code>precono_list_checks</code> → <code>precono_collect</code> → <code>precono_context</code> with a token budget → <code>precono_preview_fix</code> → user confirmation → <code>precono_apply_fix</code> → <code>precono_verify</code>.</li>
-        <li><code>precono_apply_fix</code> is dry-run by default, writes only <code>safe</code> fixes and only with <code>--allow-write</code>; <code>precono_preview_fix</code> is read-only.</li>
+        <li>Typical loop: <code>precono_list_checks</code> → reviewed <code>--allow-exec</code> → <code>precono_collect</code> → <code>precono_context</code> with a token budget → <code>precono_preview_fix</code> → user confirmation → <code>precono_apply_fix</code> → <code>precono_verify</code>. Built-in prompts <code>precono_triage</code> and <code>precono_repair</code> encode this sequence.</li>
+        <li><code>precono_apply_fix</code> is dry-run by default, writes only <code>safe</code> fixes and only with <code>--allow-write</code>; <code>precono_preview_fix</code> is read-only. Configured check execution is refused unless the server is started with <code>--allow-exec</code> and can be pinned with <code>--trusted-config-sha256 HASH</code>.</li>
+        <li>Remote/team use: <code>precono-mcp --http ADDR</code> serves stateless <code>POST /mcp</code> with bearer auth from <code>PRECONO_MCP_TOKEN</code>, <code>/healthz</code> and OAuth protected-resource metadata; terminate TLS at a reverse proxy and never use <code>--allow-unauthenticated-http</code> on shared networks.</li>
         <li>Budget context with <code>--budget N</code> (<code>report --format agent</code> or <code>precono_context</code>); enforce redaction with <code>--max-classification</code> and <code>--redaction-mode redact|drop</code>.</li>
         <li>Install the Agent Skill with <code>npx skills add precono/precono-skills</code>; the skill carries the same safety rules (workspace boundaries, write consent, safe-only fixes, verification, redaction).</li>
         <li>Servers returning Precono diagnostics in MCP <code>structuredContent</code> should follow <a href="https://www.precono.org/docs/documents/mcp-diagnostics-convention.html">PS 0003</a>.</li>
@@ -250,7 +271,7 @@ const policyExample = `{
       <ul>
         <li>Classification values: <code>public</code>, <code>internal</code>, <code>private</code>, <code>secret</code>; effective classification is the most restrictive of message, profile channel and profile extension declarations.</li>
         <li><code>--redaction-mode redact</code> replaces content fields with schema-valid <code>[redacted]</code>; <code>drop</code> omits the message for that sink. Metrics count <code>redacted</code> and <code>classification_dropped</code>.</li>
-        <li><code>preconod</code> routes to named sinks with <code>--policy</code>, supports live policy reload, dedupe, <code>--dry-run</code>, <code>--explain</code> and <code>--metrics-json</code>.</li>
+        <li><code>preconod</code> routes to named sinks with <code>--policy</code>, supports live policy reload, dedupe, <code>--dry-run</code>, <code>--explain</code>, <code>--metrics-json</code>, <code>--http-retries</code>/<code>--http-retry-delay-ms</code> backoff and repeatable <code>--http-header NAME=VALUE</code> for OTLP HTTP/protobuf sinks.</li>
         <li>Outputs: <code>sarif</code>, <code>otlp-json</code>, <code>otlp-proto</code>, <code>junit</code>, <code>checkstyle</code> and <code>codeclimate</code> via <code>precono report --format</code>; <code>otlp-http://</code> and <code>otlp-proto://</code> sinks use plain HTTP, so terminate TLS in front of the receiver or at the OpenTelemetry Collector.</li>
       </ul>
     </section>

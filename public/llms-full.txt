@@ -34,14 +34,17 @@ precono report --format FORMAT [--budget N] [options] FILE...
 precono profile validate|digest|trust ...
 precono migrate FILE
 precono fix [--unsafe] [--in-place] [--diff] [--verify CHECK] DIAGNOSTICS_FILE ARTIFACT_FILE...
+precono repair --check NAME [--max-rounds N] [--config FILE] [--output FILE]
 precono schema [NAME]
 precono version
 ```
 
 Exit codes: `0` ok, `1` validation/parse error (or remaining verified diagnostics), `2` usage/IO error.
 - `migrate`: schema 0.1/0.2 → 0.3.0; `schema_version` → `0.3.0`; legacy Location `document` → `artifact`, `element_id` → `pointer` + `pointer_scheme: "element-id"`, `span {start,end}` → `range` offsets, `line`/`column` → point range; legacy keys removed.
-- `fix`: only `safe` fixes by default (`unsafe` with flag; `manual` never); Unicode scalar offsets `0 <= start <= end <= length`; absent/empty replacement deletes; overlapping edits skipped; prints canonical JSON `{sources, applied, skipped}` and rewrites files with `--in-place`. `--diff` prints a unified diff without writing; `--in-place --verify CHECK` reruns a configured check and adds `verification` with `resolved`/`remaining`/`new` counts and keys, exiting `1` when remaining diagnostics match pre-fix keys.
+- `fix`: only `safe` fixes by default (`unsafe` with flag; `manual` never); Unicode scalar offsets `0 <= start <= end <= length`; absent/empty replacement deletes; overlapping edits skipped; prints canonical JSON `{sources, applied, skipped}` and rewrites files transactionally with `--in-place` (rollback on a failed later write). `--diff` prints a unified diff without writing; `--in-place --verify CHECK` reruns a configured check and adds `verification` with `resolved`/`remaining`/`new` counts and keys, exiting `1` when diagnostics remain or new regressions appear.
+- `repair --check NAME [--max-rounds N]`: runs the configured check, applies safe fixes transactionally in place, reruns and verifies in rounds; JSON report with rounds/applied/skipped/resolved/remaining/new/keys/changed_files/round_details; exit `1` on remaining or new diagnostics.
 - `collect --merge`: merges Diagnostic messages into one Diagnostics payload; `--from sarif` and `--from github-annotations` ingest foreign artifacts.
+- Configured check commands run without a shell in a scrubbed environment (PATH/HOME/toolchain/temp/locale only; tokens and cloud/CI secrets are dropped). Custom checks use `"preset": "custom"` with a declarative `adapter` (`format`: `json`/`jsonl`/`regex`; `items`; dot-path/named-group `fields` for `code`, `message`, `severity`, `file`, `line`, `column`, `end_line`, `end_column`, `notes`; optional `source`, `code_prefix`, `default_severity`, `stream`).
 - Workflow commands (Rust reference CLI 0.1.5+): `run` presets `cargo-json`, `clippy`, `sarif`, `gcc`/`clang` (JSON or stderr text), `eslint`, `ruff`, `mypy`, `pyright`, `go-vet`; commands are argv arrays (no shell). `report` formats: `text`, `agent`, `github-annotations`, `junit`, `checkstyle`, `codeclimate`, `sarif`, `otlp-json`, `otlp-proto`. `collect`/`report`/`fix` share `.precono/config.json` checks and baseline flags: `--baseline FILE` (new content keys only unless `--include-unchanged`), `--update-baseline FILE`, `--diff-out FILE`, `--changed-files FILE`, `--diff-base REF`, plus classification boundary flags `--max-classification LEVEL` and `--redaction-mode redact|drop`. Baseline diff/update runs over the full diagnostic set before changed-file scoping.
 - Project config `.precono/config.json`: `config_version` (default 1), optional `baseline`, required `checks` map (`preset`, `command` argv array, optional `cwd`, `description`).
 
@@ -62,7 +65,7 @@ Client configuration:
 }
 ```
 
-Server options: `--workspace DIR`, `--config FILE`, `--allow-write` (off by default), `--timeout SECONDS`, `--max-output-bytes N`, `--profile`/`--registry`, `--max-classification`, `--redaction-mode`. Workspace tools read only the configured project, confine paths to the workspace root, run only argv commands declared in `.precono/config.json` (no shell), and enforce timeouts and output caps.
+Server options: `--workspace DIR`, `--config FILE`, `--allow-write` (off by default), `--allow-exec` (configured check execution off by default), `--trusted-config-sha256 HASH` (repeatable config pin, fails closed), `--timeout SECONDS`, `--max-output-bytes N`, `--profile`/`--registry`, `--max-classification`, `--redaction-mode`, `--http ADDR`, `--http-token-env NAME` (default `PRECONO_MCP_TOKEN`), `--allow-unauthenticated-http` (local-only override). Workspace tools read only the configured project, confine paths to the workspace root, run only argv commands declared in `.precono/config.json` (no shell, scrubbed environment) with `--allow-exec`, and enforce timeouts and output caps. Optional stateless HTTP transport serves `POST /mcp` (single/batch; notifications 202), `GET /healthz`, `GET /.well-known/oauth-protected-resource` with bearer auth required by default and TLS at a reverse proxy. Every tool has a precise JSON Schema output schema; execution errors return `isError: true` with PS 0003 `Diagnostics` in `structuredContent` (`MCP_TOOL_ERROR`). Prompts `precono_triage` and `precono_repair` encode safe workflows.
 
 Alternative: universal `precono-mcp-<version>.mcpb` bundle (macOS/Linux/Windows) on GitHub Releases, `cargo install precono`, or OCI image `ghcr.io/precono/precono-mcp:<version>`; MCP Registry name `io.github.precono/precono-mcp` (published MCPB package).
 
@@ -112,7 +115,7 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 
 ## Streams and `preconod`
 
-`preconod` reads JSONL stream envelopes from stdin, `--input FILE...` or `--listen <unix-socket>`; evaluates `--policy FILE` (live reload, invalid reload keeps last valid policy), `--dedupe`, `--strict-errors`; sinks: `text://`, `jsonl://`, `sarif://`, `otlp://`, `agent://`, `github-annotations://`, `junit://`, `checkstyle://`, `codeclimate://`, `otlp-http://HOST:PORT[/path]`, `otlp-proto://HOST:PORT[/path]`; flags `--dry-run`, `--explain`, `--metrics-json FILE` (adds `redacted` and `classification_dropped`), `--max-classification LEVEL`, `--redaction-mode redact|drop`, `--sink-clearance URI=LEVEL` (repeatable). Classification order `public < internal < private < secret`; effective classification is the most restrictive of message, profile channel and profile extension labels; redaction replaces content fields with `[redacted]`, drop omits above-clearance messages per sink.
+`preconod` reads JSONL stream envelopes from stdin, `--input FILE...` or `--listen <unix-socket>`; evaluates `--policy FILE` (live reload, invalid reload keeps last valid policy), `--dedupe`, `--strict-errors`; sinks: `text://`, `jsonl://`, `sarif://`, `otlp://`, `agent://`, `github-annotations://`, `junit://`, `checkstyle://`, `codeclimate://`, `otlp-http://HOST:PORT[/path]`, `otlp-proto://HOST:PORT[/path]`; flags `--dry-run`, `--explain`, `--metrics-json FILE` (adds `redacted` and `classification_dropped`), `--max-classification LEVEL`, `--redaction-mode redact|drop`, `--sink-clearance URI=LEVEL` (repeatable). Classification order `public < internal < private < secret`; effective classification is the most restrictive of message, profile channel and profile extension labels; redaction replaces content fields (`message`, `notes`, `description`, `metadata`, `attributes`) and metadata/attribute keys with `[redacted]`, redacts related messages and location context and removes fix payloads, drop omits above-clearance messages per sink. OTLP HTTP sinks support `--http-retries N` (default 2), `--http-retry-delay-ms N` (default 200) and repeatable `--http-header NAME=VALUE`.
 
 ## Workflows and case study
 
@@ -120,6 +123,8 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 - Adoption recipes: https://www.precono.org/recipes/
 - Interop comparison (SARIF vs LSP vs OpenTelemetry vs Precono): https://www.precono.org/interop/
 - Reproducible case-study benchmark: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/ (script `public/benchmark/case-study/case-study-benchmark.mjs`, fixture `public/benchmark/case-study/fixture`, results `public/benchmark/case-study/results.json`).
+- SOTA hardening release notes (0.1.6): https://www.precono.org/blog/2026-12-30-precono-sota-hardening/
+- Conformance classes (core, workflow, mcp, lsp, collector) and governance are defined in PS 0001: https://www.precono.org/docs/documents/precono-spec.html
 
 ## Install
 
@@ -137,6 +142,7 @@ go get github.com/precono/precono-go   # Go
 - Adoption recipes: https://www.precono.org/recipes/
 - Interop comparison: https://www.precono.org/interop/
 - Adoption case study: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/
+- Hardening release notes: https://www.precono.org/blog/2026-12-30-precono-sota-hardening/
 - Playground: https://www.precono.org/playground/
 - Schema reference: https://www.precono.org/schema/
 - Specification: https://www.precono.org/docs/

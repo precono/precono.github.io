@@ -359,15 +359,29 @@ precono version</code></pre>
             <li><code>migrate</code> upgrades schema 0.1/0.2 documents to 0.3.0;
             <code>fix</code> applies the diagnostic fixes to artifact files
             (see <a href="#fixes">Fixes &amp; migration</a>).</li>
+            <li><strong>Rust reference workflow CLI (0.1.6+)</strong>:
+            <code>precono run</code> (built-in presets and declarative
+            <code>custom</code> adapters), <code>precono collect --from</code>,
+            <code>precono report</code>, <code>precono profile</code>,
+            <code>precono repair</code>, baseline/delta and changed-file flags,
+            classification boundaries and <code>precono fix --diff/--verify</code>.
+            Configured check commands run without a shell in a scrubbed
+            environment (tokens and secrets are not inherited).</li>
             <li>Exit codes: <code>0</code> success, <code>1</code> validation or parse
-            error, <code>2</code> usage or I/O error.</li>
+            error (or remaining/new verified diagnostics), <code>2</code> usage or
+            I/O error.</li>
           </ul>
           <p>
-            Messages, profiles, registries, policies and streams are untrusted JSON:
-            validation never executes code, and the only network transport is the
-            explicit <code>otlp-http://</code> sink (plain HTTP; terminate TLS at the
-            receiver). Vulnerabilities are reported privately through GitHub security
-            advisories; each runtime ships a <code>SECURITY.md</code>.
+            Messages, profiles, registries, policies, workspace configs and streams
+            are untrusted JSON: validation never executes code. Configured checks are
+            repository-controlled argv commands, execute with a scrubbed environment
+            and require MCP <code>--allow-exec</code>; MCP writes require
+            <code>--allow-write</code>. The only network transport is the explicit
+            <code>otlp-http://</code>/<code>otlp-proto://</code> sink (plain HTTP;
+            terminate TLS at the receiver) and the optional bearer-authenticated MCP
+            HTTP transport (TLS behind a reverse proxy). Vulnerabilities are reported
+            privately through GitHub security advisories; each runtime ships a
+            <code>SECURITY.md</code>.
           </p>
         </section>
 
@@ -389,7 +403,11 @@ precono version</code></pre>
             range; overlapping edits and line/column-only ranges are skipped.
             <code>precono fix [--unsafe] [--in-place] DIAGNOSTICS_FILE
             ARTIFACT_FILE...</code> prints the canonical JSON result and
-            rewrites changed artifacts with <code>--in-place</code>.</li>
+            rewrites changed artifacts transactionally with <code>--in-place</code>;
+            <code>--diff</code> previews and <code>--in-place --verify CHECK</code>
+            fails on remaining or new regression diagnostics;
+            <code>precono repair --check CHECK</code> iterates check/fix/verify
+            rounds (safe fixes only, rollback on write failure).</li>
             <li><strong>Schema migration</strong>: <code>migrate(document)</code>
             deep-copies a document and upgrades schema 0.1/0.2 to 0.3.0:
             <code>schema_version</code> becomes <code>0.3.0</code>; legacy
@@ -430,21 +448,35 @@ precono version</code></pre>
         <section class="guide-section" id="mcp">
           <h2>MCP server for agents</h2>
           <p>
-            <code>precono-mcp</code> (shipped by the Rust runtime) is a stdio
-            Model Context Protocol server supporting the stateless MCP
-            2026-07-28 revision and legacy clients. It gives coding agents
-            schema-grounded tools and embedded schema resources:
+            <code>precono-mcp</code> (shipped by the Rust runtime) is a Model
+            Context Protocol server supporting the stateless MCP 2026-07-28
+            revision and legacy clients over stdio, plus an optional
+            bearer-authenticated stateless HTTP transport
+            (<code>--http ADDR</code>, <code>POST /mcp</code>,
+            <code>/.well-known/oauth-protected-resource</code>). It gives coding
+            agents schema-grounded tools, prompts and embedded schema resources:
           </p>
           <ul>
-            <li><strong>Tools</strong>:
+            <li><strong>Tools</strong> (15):
             <code>precono_validate</code>, <code>precono_canonicalize</code>,
             <code>precono_migrate</code>, <code>precono_fix</code>,
             <code>precono_agent_context</code>,
             <code>precono_negotiate_schema</code>,
             <code>precono_profile_trust</code>,
-            <code>precono_ci_format</code> and <code>precono_schema</code>.
-            Each declares JSON Schema 2020-12 input/output schemas and read-only
-            annotations.</li>
+            <code>precono_ci_format</code>, <code>precono_schema</code>,
+            <code>precono_list_checks</code>, <code>precono_collect</code>,
+            <code>precono_context</code>, <code>precono_preview_fix</code>,
+            <code>precono_apply_fix</code> and <code>precono_verify</code>.
+            Each declares precise JSON Schema 2020-12 input/output schemas;
+            execution errors return <code>isError: true</code> with a PS 0003
+            <code>Diagnostics</code> payload (<code>MCP_TOOL_ERROR</code>).</li>
+            <li><strong>Consent and trust</strong>: configured checks execute only
+            with <code>--allow-exec</code>; writes only with
+            <code>--allow-write</code> (safe fixes, transactional rollback);
+            <code>--trusted-config-sha256</code> pins
+            <code>.precono/config.json</code>. Prompts
+            <code>precono_triage</code> and <code>precono_repair</code> encode the
+            safe workflow.</li>
             <li><strong>Resources</strong>:
             <code>precono://schema/0.3/&lt;target&gt;</code> for every embedded
             schema, vocabulary and manifest document.</li>

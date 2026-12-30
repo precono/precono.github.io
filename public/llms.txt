@@ -20,6 +20,7 @@ Base URL: https://www.precono.org
 - [Adoption recipes](https://www.precono.org/recipes/): copy-paste paths for tool/linter authors, CI owners, AI agent users and regulated/enterprise services.
 - [Interop comparison](https://www.precono.org/interop/): SARIF vs LSP vs OpenTelemetry vs Precono — jobs, non-goals and conversion paths.
 - [Adoption case study and reproducible benchmark](https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/): measured normalization, baseline noise reduction, agent token budget and verified safe-fix loop.
+- [Precono 0.1.6 hardening release notes](https://www.precono.org/blog/2026-12-30-precono-sota-hardening/): execution trust, release checksums, redaction coverage, MCP prompts/HTTP transport, transactional repair, custom adapters and collector retries.
 - [Playground](https://www.precono.org/playground/): validate, canonicalize, migrate and fix documents in the browser.
 - [Specification (PS 0001)](https://www.precono.org/docs/): normative contract.
 - [MCP diagnostics convention (PS 0003)](https://www.precono.org/docs/documents/mcp-diagnostics-convention.html): returning Precono diagnostics in MCP tool results.
@@ -28,7 +29,7 @@ Base URL: https://www.precono.org
 
 ## Agent integrations
 
-- [MCP server](https://github.com/precono/precono-rs): `precono-mcp` stdio server for MCP 2026-07-28 and legacy clients, with workspace checks, budgeted context, preview/apply/verify repair and resources; universal MCPB bundle `precono-mcp-<version>.mcpb` on GitHub Releases; OCI image `ghcr.io/precono/precono-mcp`; registry name `io.github.precono/precono-mcp`.
+- [MCP server](https://github.com/precono/precono-rs): `precono-mcp` for MCP 2026-07-28 and legacy clients over stdio or optional bearer-authenticated HTTP (`--http`), with workspace checks gated by `--allow-exec`/config hash pinning, budgeted context, prompts, consent-gated preview/apply/verify repair, precise output schemas, PS 0003 error envelopes and resources; universal MCPB bundle `precono-mcp-<version>.mcpb` on GitHub Releases; OCI image `ghcr.io/precono/precono-mcp`; registry name `io.github.precono/precono-mcp`.
 - [Language server](https://github.com/precono/precono-rs): `precono-lsp` LSP 3.18 server (pull diagnostics, incremental sync, quickfix code actions).
 - [VS Code extension](https://github.com/precono/precono-vscode): automatic association for `*.precono.json` and `precono.json`.
 - [Agent Skill](https://github.com/precono/precono-skills): `skills/precono/SKILL.md` covering collector, baseline, redaction and verified-repair workflows.
