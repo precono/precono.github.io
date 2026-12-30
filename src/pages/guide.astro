@@ -31,7 +31,7 @@ import Base from "../layouts/Base.astro";
           <p>
             The contract is schema-driven: one <a href="https://github.com/precono/precono-schema">schema
             repository</a> is the single source of truth, and every runtime
-            (Rust, Ruby, Python, TypeScript) passes the same
+            (Rust, Ruby, Python, TypeScript, Go) passes the same
             <a href="https://github.com/precono/precono-testsuite">conformance vectors</a>.
           </p>
         </section>
@@ -255,6 +255,39 @@ diagnostic.to_json</code></pre>
           </ul>
         </section>
 
+        <section class="guide-section" id="federation">
+          <h2>Federation &amp; profile trust</h2>
+          <p>
+            Toolchains that span schema versions and libraries negotiate
+            compatibility and pin profile identities:
+          </p>
+          <ul>
+            <li><strong>Schema negotiation</strong>:
+            <code>negotiate_schema(offered, supported)</code> takes arrays of
+            schema-version strings, ignores entries that are not
+            <code>MAJOR.MINOR.PATCH</code>, compares by <code>MAJOR.MINOR</code>
+            numerically and returns the highest common
+            <code>"major.minor"</code> (for example <code>"0.10"</code> over
+            <code>"0.9"</code>) or <code>null</code> when none overlaps.</li>
+            <li><strong>Profile trust</strong>:
+            <code>profile_trust(profile, trusted_keys, revoked_keyids)</code>
+            checks a profile's signature key id against pinned
+            <code>keyid -&gt; profile_digest</code> entries and a revoked-key
+            list, returning <code>unsigned</code>, <code>revoked</code>,
+            <code>unknown_key</code>, <code>digest_mismatch</code> or
+            <code>trusted</code>, in that precedence. The host performs the
+            Ed25519 verification; the pinned <code>profile_digest</code> is
+            the trust anchor.</li>
+            <li><strong>Hosted profile index</strong>:
+            <a href="/schema/0.3/profiles/index.json"><code>/schema/0.3/profiles/index.json</code></a>
+            lists every published profile with its <code>profile_digest</code>.</li>
+            <li><strong>Compatibility policy</strong>:
+            <a href="https://github.com/precono/precono-schema/blob/main/COMPATIBILITY.md"><code>COMPATIBILITY.md</code></a>
+            records the additive change policy, compatibility enforcement and
+            deprecation cycle.</li>
+          </ul>
+        </section>
+
         <section class="guide-section" id="streams">
           <h2>Streams &amp; policy</h2>
           <p>
@@ -283,9 +316,19 @@ diagnostic.to_json</code></pre>
             and a run-wide budget.</li>
             <li><strong>Local aggregator</strong>: <code>preconod</code> (Rust) reads
             JSONL from stdin, files or a Unix socket, evaluates <code>--policy
-            FILE</code>, and fans out to <code>text://</code>, <code>jsonl://</code>,
-            <code>sarif://</code>, <code>otlp://</code> and
-            <code>otlp-http://HOST:PORT[/path]</code> sinks.</li>
+            FILE</code> and fans out to <code>text://</code>, <code>jsonl://</code>,
+            <code>sarif://</code>, <code>otlp://</code>,
+            <code>otlp-http://HOST:PORT[/path]</code> (OTLP/HTTP JSON) and
+            <code>otlp-proto://HOST:PORT[/path]</code> (OTLP/HTTP protobuf,
+            <code>application/x-protobuf</code>, with schema URL
+            <code>https://precono.org/schema/0.3/</code>) sinks. A policy file
+            is re-read when its contents change (an invalid reload keeps the
+            last valid policy). <code>--dry-run</code> reports counts without
+            writing sinks, <code>--explain</code> prints one deterministic
+            decision line per message, and <code>--metrics-json FILE</code>
+            writes a final summary (<code>received</code>,
+            <code>emitted</code>, <code>dropped</code>, <code>by_reason</code>,
+            <code>input_errors</code>, <code>sink_errors</code>).</li>
           </ul>
         </section>
 
@@ -295,6 +338,8 @@ diagnostic.to_json</code></pre>
 <pre><code>precono validate [--profile FILE]... [--registry FILE]... [--strict] FILE...
 precono canonicalize FILE
 precono collect --merge [--profile FILE]... [--registry FILE]... [--strict] [--output FILE] FILE...
+precono migrate FILE
+precono fix [--unsafe] [--in-place] DIAGNOSTICS_FILE ARTIFACT_FILE...
 precono schema [NAME]
 precono version</code></pre>
           <ul>
@@ -311,6 +356,9 @@ precono version</code></pre>
             <li><code>collect --merge</code> merges diagnostics from JSON/JSONL inputs
             into one Diagnostics payload; <code>canonicalize</code> prints RFC 8785
             canonical JSON.</li>
+            <li><code>migrate</code> upgrades schema 0.1/0.2 documents to 0.3.0;
+            <code>fix</code> applies the diagnostic fixes to artifact files
+            (see <a href="#fixes">Fixes &amp; migration</a>).</li>
             <li>Exit codes: <code>0</code> success, <code>1</code> validation or parse
             error, <code>2</code> usage or I/O error.</li>
           </ul>
@@ -320,6 +368,88 @@ precono version</code></pre>
             explicit <code>otlp-http://</code> sink (plain HTTP; terminate TLS at the
             receiver). Vulnerabilities are reported privately through GitHub security
             advisories; each runtime ships a <code>SECURITY.md</code>.
+          </p>
+        </section>
+
+        <section class="guide-section" id="fixes">
+          <h2>Fixes &amp; migration</h2>
+          <ul>
+            <li><strong>Applying fixes</strong>:
+            <code>apply_fixes(sources, diagnostics, unsafe = false)</code>
+            applies the <code>fix.edits</code> of diagnostics to a map of
+            artifact string to source text and returns
+            <code>&#123;sources, applied, skipped&#125;</code>. Edits run in
+            diagnostic and edit order; only <code>safe</code> fixes apply by
+            default, <code>unsafe</code> fixes apply with the flag, and
+            <code>manual</code> fixes never apply. An edit applies when its
+            <code>location</code> names an artifact present in
+            <code>sources</code> and carries an offset <code>range</code>
+            (Unicode scalar offsets, <code>0 &lt;= start &lt;= end &lt;=
+            text length</code>); absent or empty replacements delete the
+            range; overlapping edits and line/column-only ranges are skipped.
+            <code>precono fix [--unsafe] [--in-place] DIAGNOSTICS_FILE
+            ARTIFACT_FILE...</code> prints the canonical JSON result and
+            rewrites changed artifacts with <code>--in-place</code>.</li>
+            <li><strong>Schema migration</strong>: <code>migrate(document)</code>
+            deep-copies a document and upgrades schema 0.1/0.2 to 0.3.0:
+            <code>schema_version</code> becomes <code>0.3.0</code>; legacy
+            Location keys are rewritten (<code>document</code> →
+            <code>artifact</code>, <code>element_id</code> → <code>pointer</code>
+            with <code>pointer_scheme: "element-id"</code>, <code>span</code>
+            <code>&#123;start, end&#125;</code> → <code>range</code> offsets,
+            and <code>line</code>/<code>column</code> → point ranges).
+            <code>precono migrate FILE</code> prints the canonical JSON of the
+            migrated document.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="agent">
+          <h2>Agent context &amp; CI outputs</h2>
+          <ul>
+            <li><strong>Agent context</strong>:
+            <code>to_agent_context(diagnostics, budget = null)</code> renders
+            deterministic text for agent workflows: a header
+            <code>precono diagnostics: &lt;shown&gt; of &lt;total&gt;</code>,
+            then one block per diagnostic in input order —
+            <code>- [severity] CODE: message</code>, optional
+            <code>at artifact:line:column</code> (or <code>+offset</code>,
+            <code>&lt;unknown&gt;</code>) and optional
+            <code>fix(applicability)</code> with rationale. A
+            <code>budget</code> keeps the largest prefix whose estimated tokens
+            (Unicode scalar length divided by 4, rounded up) fit.</li>
+            <li><strong>CI-native outputs</strong>:
+            <code>to_github_annotations(diagnostics)</code> emits GitHub
+            Actions workflow commands (<code>error</code>/<code>warning</code>/<code>notice</code>);
+            <code>to_junit(diagnostics)</code> emits JUnit XML;
+            <code>to_checkstyle(diagnostics)</code> emits Checkstyle XML;
+            <code>to_codeclimate(diagnostics)</code> emits canonical JSON
+            Code Climate issues with <code>content_key</code> fingerprints.</li>
+          </ul>
+        </section>
+
+        <section class="guide-section" id="editor">
+          <h2>Language server &amp; editor support</h2>
+          <p>
+            <code>precono-lsp</code> (shipped by the Rust runtime) is a stdio
+            JSON-RPC 2.0 Language Server Protocol server. It supports
+            <code>initialize</code> (full document sync, code action provider),
+            <code>shutdown</code>, <code>exit</code>,
+            <code>textDocument/didOpen</code>/<code>didChange</code>/<code>didClose</code>
+            — publishing validation diagnostics for JSON documents using the
+            canonical CLI document-target detection — and
+            <code>textDocument/codeAction</code>, returning quickfix
+            <code>WorkspaceEdit</code> changes built from
+            <code>Diagnostic.fix.edits</code>.
+          </p>
+          <p>
+            The <a href="https://github.com/precono/precono-vscode">precono-vscode</a>
+            extension is a client for it: validation diagnostics and quickfix
+            code actions in the editor, with the <code>precono.lspPath</code>
+            setting (default <code>precono-lsp</code>). Prebuilt
+            <code>precono-lsp</code> binaries are attached to
+            <a href="https://github.com/precono/precono-rs/releases">precono-rs releases</a>
+            (<code>precono-&lt;version&gt;-&lt;target&gt;.tar.gz</code>), or
+            install with <code>cargo install precono</code>.
           </p>
         </section>
 
@@ -352,6 +482,26 @@ precono version</code></pre>
             schema documents embedded at build time and no Node built-ins in the
             module graph. Hashing uses Web Crypto when available with a pure
             TypeScript SHA-256 fallback.
+          </p>
+        </section>
+
+        <section class="guide-section" id="go">
+          <h2>Go runtime</h2>
+          <p>
+            The Go runtime
+            <a href="https://github.com/precono/precono-go"><code>github.com/precono/precono-go</code></a>
+            (Go 1.22 or later) is standard-library only and embeds the 0.3.0
+            schema files at build time. Install the library with
+            <code>go get github.com/precono/precono-go</code> or the CLI with
+            <code>go install github.com/precono/precono-go/cmd/precono@latest</code>.
+            It exposes the same contract as the other runtimes:
+            <code>Validate</code> and <code>ValidateWithRegistry</code>,
+            <code>DiagnosticFromMap</code> / <code>ParseDiagnostic</code> and
+            <code>ToMap</code> models, <code>CanonicalJSON</code>,
+            <code>ContentKey</code>, <code>ProfileDigest</code>,
+            <code>Registry</code>, projections, policy evaluation, stream
+            helpers, federation, fix application, migration, agent context,
+            CI outputs and the <code>precono</code> CLI.
           </p>
         </section>
 
@@ -401,7 +551,8 @@ precono version</code></pre>
             <li><a href="/schema/">Schema reference</a> — generated from the published 0.3.0 schema files.</li>
             <li><a href="https://github.com/precono/precono-schema">precono-schema</a> — JSON Schema, enums, dictionary, profiles.</li>
             <li><a href="https://github.com/precono/precono-testsuite">precono-testsuite</a> — shared conformance vectors.</li>
-            <li><a href="https://github.com/precono/precono-rs">precono-rs</a>, <a href="https://github.com/precono/precono-ruby">precono-ruby</a>, <a href="https://github.com/precono/precono-python">precono-python</a>, <a href="https://github.com/precono/precono-ts">precono-ts</a> — runtimes.</li>
+            <li><a href="https://github.com/precono/precono-rs">precono-rs</a>, <a href="https://github.com/precono/precono-ruby">precono-ruby</a>, <a href="https://github.com/precono/precono-python">precono-python</a>, <a href="https://github.com/precono/precono-ts">precono-ts</a>, <a href="https://github.com/precono/precono-go">precono-go</a> — runtimes.</li>
+            <li><a href="https://github.com/precono/precono-vscode">precono-vscode</a> — VS Code extension for <code>precono-lsp</code>.</li>
           </ul>
         </section>
       </div>
@@ -417,10 +568,15 @@ precono version</code></pre>
           <li><a href="#vocabulary">Vocabulary</a></li>
           <li><a href="#schema">Schema and vocabulary</a></li>
           <li><a href="#profiles">Profiles &amp; registry</a></li>
+          <li><a href="#federation">Federation &amp; profile trust</a></li>
           <li><a href="#streams">Streams &amp; policy</a></li>
           <li><a href="#cli">Command-line interface</a></li>
+          <li><a href="#fixes">Fixes &amp; migration</a></li>
+          <li><a href="#agent">Agent context &amp; CI outputs</a></li>
+          <li><a href="#editor">Language server &amp; editor support</a></li>
           <li><a href="#derived">Derived computations &amp; projections</a></li>
           <li><a href="#browser">Browser &amp; edge</a></li>
+          <li><a href="#go">Go runtime</a></li>
           <li><a href="#versioning">Versioning</a></li>
           <li><a href="#ractor">Ractor safety</a></li>
           <li><a href="#adapters">Export adapters</a></li>

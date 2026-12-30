@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { profileDigest } from "../scripts/profile-index.mjs";
 
 const VERSION = "0.3";
 const PUBLIC_SCHEMA = join("public", "schema", VERSION);
@@ -220,5 +221,94 @@ describe("schema reference page (issue #4)", () => {
       const html = readFileSync(page, "utf8");
       assert.ok(html.includes('href="/schema/"'), `${page} does not link to /schema/`);
     }
+  });
+});
+
+describe("hosted profile index and wave-3 documentation (issue #7)", () => {
+  it("publishes profile digests matching the canonical profile bytes", () => {
+    const index = readJson(join(PUBLIC_SCHEMA, "profiles", "index.json"));
+    assert.equal(index.schema_version, "0.3.0");
+    assert.equal(Object.keys(index.profiles).length, PROFILE_FILES.length);
+    for (const file of PROFILE_FILES) {
+      const profile = readJson(join(PUBLIC_SCHEMA, "profiles", file));
+      assert.equal(
+        index.profiles[profile.profile],
+        profileDigest(profile),
+        `${profile.profile} digest does not match its profile bytes`,
+      );
+    }
+    assert.equal(
+      index.profiles.acme,
+      "65f73146a2ab02265d20360cbf6b9ffda37d2be7a6d0fd3cf8b745826d2cc754",
+    );
+  });
+
+  it("serves the profile index and displays digests in the schema reference", () => {
+    ensureBuilt();
+    const publicIndex = join(PUBLIC_SCHEMA, "profiles", "index.json");
+    const distIndex = join(DIST_SCHEMA, "profiles", "index.json");
+    assert.ok(existsSync(distIndex), `built site missing ${distIndex}`);
+    assert.strictEqual(
+      Buffer.compare(readFileSync(publicIndex), readFileSync(distIndex)),
+      0,
+    );
+    const html = readFileSync(join("dist", "schema", "index.html"), "utf8");
+    assert.ok(html.includes("/schema/0.3/profiles/index.json"));
+    assert.ok(
+      html.includes("65f73146a2ab02265d20360cbf6b9ffda37d2be7a6d0fd3cf8b745826d2cc754"),
+      "schema page does not display the acme profile digest",
+    );
+  });
+
+  it("documents federation, fixes, migration, agent context, CI outputs, LSP and Go in the guide", () => {
+    ensureBuilt();
+    const guide = readFileSync(join("dist", "guide", "index.html"), "utf8");
+    const needles = [
+      "Federation &amp; profile trust",
+      "negotiate_schema",
+      "profile_trust",
+      "precono fix",
+      "precono migrate",
+      "apply_fixes",
+      "to_agent_context",
+      "to_github_annotations",
+      "to_junit",
+      "to_checkstyle",
+      "to_codeclimate",
+      "precono-lsp",
+      "precono-vscode",
+      "Go runtime",
+      "github.com/precono/precono-go",
+    ];
+    for (const needle of needles) {
+      assert.ok(guide.includes(needle), `guide is missing ${JSON.stringify(needle)}`);
+    }
+  });
+
+  it("updates home-page cards and publishes the tooling-wave release notes", () => {
+    ensureBuilt();
+    const home = readFileSync(join("dist", "index.html"), "utf8");
+    for (const needle of [
+      "precono-go",
+      "precono-vscode",
+      "precono-lsp",
+      "428 cases",
+      "Rust · Ruby · Python · TypeScript · Go",
+      "/blog/2026-12-30-precono-tooling-wave/",
+    ]) {
+      assert.ok(home.includes(needle), `home page is missing ${JSON.stringify(needle)}`);
+    }
+    const post = readFileSync(
+      join("dist", "blog", "2026-12-30-precono-tooling-wave", "index.html"),
+      "utf8",
+    );
+    for (const needle of ["0.1.5", "0.1.3", "0.1.0", "otlp-proto://", "precono-lsp"]) {
+      assert.ok(post.includes(needle), `blog post is missing ${JSON.stringify(needle)}`);
+    }
+    const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
+    assert.ok(
+      feed.includes("https://www.precono.org/blog/2026-12-30-precono-tooling-wave/"),
+      "NewsML-G2 feed is missing the tooling-wave post",
+    );
   });
 });

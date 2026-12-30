@@ -52,6 +52,11 @@ type ProfileDoc = {
   channels?: unknown[];
 };
 
+type ProfileIndex = {
+  schema_version: string;
+  profiles: Record<string, string>;
+};
+
 type DictionaryDoc = {
   $id: string;
   schema_version: string;
@@ -114,7 +119,7 @@ const dictionaryCodes = Object.entries(dictionary.codes)
   );
 
 const profiles = readdirSync(join(SCHEMA_DIR, "profiles"))
-  .filter((file) => file.endsWith(".json"))
+  .filter((file) => file.endsWith(".json") && file !== "index.json")
   .sort()
   .map((file) => ({
     file,
@@ -123,6 +128,10 @@ const profiles = readdirSync(join(SCHEMA_DIR, "profiles"))
     ) as ProfileDoc,
   }))
   .sort((a, b) => a.doc.profile.localeCompare(b.doc.profile));
+
+const profileIndex = JSON.parse(
+  readFileSync(join(SCHEMA_DIR, "profiles", "index.json"), "utf8"),
+) as ProfileIndex;
 
 const esc = (value: unknown): string =>
   String(value)
@@ -509,6 +518,11 @@ const optionalOf = (schema: JsonSchema): string[] =>
           {profiles.length} per-library profile fragments served under
           <a href={`/schema/${SCHEMA_VERSION}/profiles/acme.json`}><code>/schema/{SCHEMA_VERSION}/profiles/</code></a>,
           each conforming to <a href={`/schema/${SCHEMA_VERSION}/profile.schema.json`}><code>profile.schema.json</code></a>.
+          The hosted profile index at
+          <a href={`/schema/${SCHEMA_VERSION}/profiles/index.json`}><code>/schema/{SCHEMA_VERSION}/profiles/index.json</code></a>
+          lists every published profile with its <code>profile_digest</code>
+          (SHA-256 of the RFC 8785 canonical JSON without <code>signature</code>)
+          for pinning and trust checks.
         </p>
         <div class="table-wrap">
           <table class="data">
@@ -519,6 +533,7 @@ const optionalOf = (schema: JsonSchema): string[] =>
                 <th>Description</th>
                 <th>Code prefixes</th>
                 <th>Codes</th>
+                <th>Profile digest</th>
               </tr>
             </thead>
             <tbody>
@@ -535,6 +550,11 @@ const optionalOf = (schema: JsonSchema): string[] =>
                     set:html={renderCodeList(doc.code_prefixes ?? [])}
                   />
                   <td>{doc.codes ? Object.keys(doc.codes).length : 0}</td>
+                  <td>
+                    <code class="profile-digest">
+                      {profileIndex.profiles[doc.profile] ?? "—"}
+                    </code>
+                  </td>
                 </tr>
               ))}
             </tbody>

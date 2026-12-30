@@ -407,6 +407,7 @@ table.data td code { white-space: nowrap; }
 .schema-facts strong { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin-right: 0.35em; }
 .schema-props td:first-child { white-space: nowrap; }
 .schema-props td p { color: var(--ink-soft); }
+table.data td code.profile-digest { white-space: normal; word-break: break-all; font-size: 0.78em; }
 .presence { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--rule); border-radius: 999px; padding: 0.08rem 0.45rem; white-space: nowrap; }
 .presence-required { color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .type-note { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-faint); }
