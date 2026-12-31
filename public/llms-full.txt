@@ -50,6 +50,8 @@ precono migrate FILE
 precono fix [--unsafe] [--in-place] [--diff] [--verify CHECK] DIAGNOSTICS_FILE ARTIFACT_FILE...
 precono repair --check NAME [--max-rounds N] [--config FILE] [--output FILE]
 precono schema [NAME]
+precono init [--dir DIR] [--force] [--preset NAME]...
+precono doctor [--config FILE] [--dir DIR] [--json]
 precono version
 ```
 
@@ -57,6 +59,8 @@ Exit codes: `0` ok, `1` validation/parse error (or remaining verified diagnostic
 - `migrate`: schema 0.1/0.2 → 0.3.0; `schema_version` → `0.3.0`; legacy Location `document` → `artifact`, `element_id` → `pointer` + `pointer_scheme: "element-id"`, `span {start,end}` → `range` offsets, `line`/`column` → point range; legacy keys removed.
 - `fix`: only `safe` fixes by default (`unsafe` with flag; `manual` never); Unicode scalar offsets `0 <= start <= end <= length`; absent/empty replacement deletes; overlapping edits skipped; prints canonical JSON `{sources, applied, skipped}` and rewrites files transactionally with `--in-place` (rollback on a failed later write). `--diff` prints a unified diff without writing; `--in-place --verify CHECK` reruns a configured check and adds `verification` with `resolved`/`remaining`/`new` counts and keys, exiting `1` when diagnostics remain or new regressions appear.
 - `repair --check NAME [--max-rounds N]`: runs the configured check, applies safe fixes transactionally in place, reruns and verifies in rounds; JSON report with rounds/applied/skipped/resolved/remaining/new/keys/changed_files/round_details; exit `1` on remaining or new diagnostics.
+- `init`: creates `.precono/config.json` with checks detected from Cargo.toml, Python project files, package.json and go.mod (or explicit `--preset` names), includes the default baseline path, validates the generated config and refuses to overwrite without `--force`.
+- `doctor`: validates the config, resolves check working directories, checks each command on PATH (or relative to its working directory), reports baseline status and exits `1` on errors; `--json` prints a canonical report.
 - `collect --merge`: merges Diagnostic messages into one Diagnostics payload; `--from sarif` and `--from github-annotations` ingest foreign artifacts.
 - Configured check commands run without a shell in a scrubbed environment (PATH/HOME/toolchain/temp/locale only; tokens and cloud/CI secrets are dropped). Custom checks use `"preset": "custom"` with a declarative `adapter` (`format`: `json`/`jsonl`/`regex`; `items`; dot-path/named-group `fields` for `code`, `message`, `severity`, `file`, `line`, `column`, `end_line`, `end_column`, `notes`; optional `source`, `code_prefix`, `default_severity`, `stream`).
 - Workflow commands (Rust reference CLI 0.1.5+): `run` presets `cargo-json`, `clippy`, `sarif`, `gcc`/`clang` (JSON or stderr text), `eslint`, `ruff`, `mypy`, `pyright`, `go-vet`; commands are argv arrays (no shell). `report` formats: `text`, `agent`, `github-annotations`, `junit`, `checkstyle`, `codeclimate`, `sarif`, `otlp-json`, `otlp-proto`. `collect`/`report`/`fix` share `.precono/config.json` checks and baseline flags: `--baseline FILE` (new content keys only unless `--include-unchanged`), `--update-baseline FILE`, `--diff-out FILE`, `--changed-files FILE`, `--diff-base REF`, plus classification boundary flags `--max-classification LEVEL` and `--redaction-mode redact|drop`. Baseline diff/update runs over the full diagnostic set before changed-file scoping.

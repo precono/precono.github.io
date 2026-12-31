@@ -67,6 +67,8 @@ describe("what Precono is used for, audiences and use cases", () => {
       "Library, linter, compiler and tool authors",
       "role-based recipes",
       "interop guide",
+      "precono init",
+      "precono doctor",
     ]) {
       assert.ok(guide.includes(needle), `guide missing ${JSON.stringify(needle)}`);
     }
@@ -81,6 +83,8 @@ describe("what Precono is used for, audiences and use cases", () => {
       "Library, linter, compiler and tool authors",
       "Observability, security and compliance teams",
       "shared conformance vectors",
+      "precono init",
+      "precono doctor",
     ]) {
       assert.ok(llms.includes(needle), `llms.txt missing ${JSON.stringify(needle)}`);
     }
