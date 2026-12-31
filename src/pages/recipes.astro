@@ -58,9 +58,15 @@ curl -fsSL https://github.com/precono/precono-rs/releases/latest/download/instal
 # Or install from source on any platform
 cargo install precono
 
-# Create .precono/config.json from detected checks and validate the setup
+# Or via Homebrew / Scoop
+brew install precono/tap/precono
+scoop bucket add precono https://github.com/precono/scoop-bucket
+scoop install precono
+
+# Create .precono/config.json from detected checks, validate and add completions
 precono init
-precono doctor`;
+precono doctor
+precono completions bash > ~/.local/share/bash-completion/completions/precono`;
 
 const toolAuthorCommands = `# Validate emitted documents and a profile in CI
 precono validate --profile profile.json --strict diagnostics.json

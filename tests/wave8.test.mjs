@@ -69,6 +69,7 @@ describe("what Precono is used for, audiences and use cases", () => {
       "interop guide",
       "precono init",
       "precono doctor",
+      "precono completions bash|zsh|fish|powershell",
     ]) {
       assert.ok(guide.includes(needle), `guide missing ${JSON.stringify(needle)}`);
     }
