@@ -34,6 +34,23 @@ import Base from "../layouts/Base.astro";
             (Rust, Ruby, Python, TypeScript, Go) passes the same
             <a href="https://github.com/precono/precono-testsuite">conformance vectors</a>.
           </p>
+          <h3>What it is used for</h3>
+          <ul>
+            <li>Emitting standardized library diagnostics with namespaced codes, locations and machine-applicable fixes.</li>
+            <li>Normalizing tool output and ingesting SARIF or GitHub annotations, then gating CI with baselines and changed-file scoping.</li>
+            <li>Giving AI agents and editors schema-grounded diagnostics, budgeted context and safe repair through MCP, LSP and the VS Code extension.</li>
+            <li>Declaring logging channels and routing structured telemetry with policy, classification, redaction and OTLP/JSONL export.</li>
+            <li>Preserving provenance, content keys and attestations, and interoperating with SARIF, LSP and OpenTelemetry across runtimes.</li>
+          </ul>
+          <h3>Who it is for</h3>
+          <p>
+            Library, linter, compiler and tool authors; CI and platform owners;
+            AI-agent and editor integrators; observability, security and
+            compliance teams; and runtime or standards maintainers. See the
+            <a href="/recipes/">role-based recipes</a> for concrete starting
+            points and the <a href="/interop/">interop guide</a> for boundaries
+            with SARIF, LSP and OpenTelemetry.
+          </p>
         </section>
 
         <section class="guide-section" id="quick-start">

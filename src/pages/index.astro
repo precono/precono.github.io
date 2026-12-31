@@ -52,6 +52,74 @@ import Base from "../layouts/Base.astro";
       </div>
     </section>
 
+    <section class="band band-alt" id="use-cases">
+      <div class="wrap">
+        <p class="section-eyebrow"><span>00</span> What it is for &amp; who it is for</p>
+        <h2>One contract for every finding,<br>every channel, every consumer.</h2>
+        <p class="section-intro">
+          Precono is used when several libraries, tools or services need to emit
+          diagnostics and telemetry that other components can validate, collect,
+          project and act on without per-project glue. It does not replace your
+          linter, compiler, editor protocol or telemetry backend — it gives them
+          a shared, schema-driven vocabulary.
+        </p>
+        <div class="card-grid-3">
+          <article class="project-card">
+            <span class="project-lang">use case · libraries</span>
+            <h3>Standardize library diagnostics</h3>
+            <p>Emit typed diagnostics with namespaced codes, locations and safe
+            fixes instead of free-form strings; declare owned codes, extensions
+            and channels in a profile fragment.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">use case · CI</span>
+            <h3>Normalize and gate CI findings</h3>
+            <p>Run tools without a shell, ingest SARIF or GitHub annotations,
+            scope new findings with baselines and changed files, and project to
+            annotations, JUnit, SARIF or compact agent summaries.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">use case · agents &amp; editors</span>
+            <h3>Ground agents and editors in diagnostics</h3>
+            <p>Serve the same model through <code>precono-mcp</code> for
+            budgeted context and consent-gated repair, or through
+            <code>precono-lsp</code> and the VS Code extension for live
+            diagnostics and quickfixes.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">use case · telemetry</span>
+            <h3>Unify channels and export telemetry</h3>
+            <p>Declare logging channels and route <code>LogEvent</code>s with a
+            portable policy to JSONL, SARIF, OTLP or local sinks while enforcing
+            classification boundaries.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">use case · compliance</span>
+            <h3>Classify, redact and attest</h3>
+            <p>Label diagnostics and channels public through secret, redact or
+            drop at the boundary, and preserve content keys, provenance and
+            in-toto attestations for audit and replay.</p>
+          </article>
+          <article class="project-card">
+            <span class="project-lang">use case · ecosystem</span>
+            <h3>Build compatible runtimes and integrations</h3>
+            <p>Implement against one schema and the shared conformance vectors,
+            or import existing SARIF and project to LSP/OTLP without inventing
+            another tool-specific format.</p>
+          </article>
+        </div>
+        <p class="post-meta" style="margin-top: 2rem;">
+          <strong>Who it is for:</strong> library, linter and compiler authors;
+          CI and platform owners; AI-agent and editor integrators;
+          observability, security and compliance teams; and runtime or
+          standards maintainers. Start with the
+          <a href="/recipes/">role-based recipes</a>,
+          the <a href="/interop/">interop guide</a> or the
+          <a href="/guide/">documentation</a>.
+        </p>
+      </div>
+    </section>
+
     <section class="band" id="messages">
       <div class="wrap">
         <p class="section-eyebrow"><span>01</span> Two kinds of message</p>

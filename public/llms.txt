@@ -4,6 +4,22 @@
 
 Base URL: https://www.precono.org
 
+## What Precono is used for
+
+- Standardizing library and tool diagnostics with namespaced codes, locations, safe fixes and profiles.
+- Normalizing compiler/linter output or ingesting SARIF and GitHub annotations, then gating CI with baselines and changed-file scoping.
+- Sharing schema-grounded diagnostics, budgeted context and consent-gated repair with AI agents (MCP) and editors (LSP, VS Code).
+- Declaring logging channels and routing structured telemetry with policy, classification, redaction and JSONL/OTLP export.
+- Preserving provenance, content keys and attestations, and keeping Rust, Ruby, Python, TypeScript and Go runtimes aligned through shared conformance vectors.
+
+## Who it is for
+
+- Library, linter, compiler and tool authors.
+- CI, build and platform engineers.
+- AI-agent, editor and integration developers.
+- Observability, security and compliance teams.
+- Runtime implementers and standards maintainers.
+
 ## Canonical schema and vocabulary
 
 - [Schema reference](https://www.precono.org/schema/): targets, shared enums, dictionary codes and profiles.
