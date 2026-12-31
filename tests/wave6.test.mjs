@@ -7,7 +7,7 @@ import { join } from "node:path";
 const ARTIFACTS = [
   join("dist", "recipes", "index.html"),
   join("dist", "guide", "index.html"),
-  join("dist", "blog", "2026-12-30-precono-sota-hardening", "index.html"),
+  join("dist", "blog", "2026-12-30-precono-hardening-release", "index.html"),
   join("dist", "llms.txt"),
   join("dist", "llms-full.txt"),
 ];
@@ -21,7 +21,7 @@ function ensureBuilt() {
       "src/pages/index.astro",
       "public/llms.txt",
       "public/llms-full.txt",
-      "src/content/blog/2026-12-30-precono-sota-hardening.md",
+      "src/content/blog/2026-12-30-precono-hardening-release.md",
       "package.json",
     ].some((path) => statSync(path).mtimeMs > statSync(ARTIFACTS[0]).mtimeMs);
   if (needsBuild) {
@@ -64,7 +64,7 @@ describe("0.1.6 hardening release documentation", () => {
   it("updates llms guides and publishes hardening release notes", () => {
     ensureBuilt();
     const llms = readFileSync(join("dist", "llms.txt"), "utf8");
-    assert.ok(llms.includes("2026-12-30-precono-sota-hardening"));
+    assert.ok(llms.includes("2026-12-30-precono-hardening-release"));
     assert.ok(llms.includes("--allow-exec"));
     const full = readFileSync(join("dist", "llms-full.txt"), "utf8");
     for (const needle of [
@@ -81,7 +81,7 @@ describe("0.1.6 hardening release documentation", () => {
       assert.ok(full.includes(needle), `llms-full missing ${JSON.stringify(needle)}`);
     }
     const post = readFileSync(
-      join("dist", "blog", "2026-12-30-precono-sota-hardening", "index.html"),
+      join("dist", "blog", "2026-12-30-precono-hardening-release", "index.html"),
       "utf8",
     );
     for (const needle of [
@@ -98,11 +98,16 @@ describe("0.1.6 hardening release documentation", () => {
       assert.ok(post.includes(needle), `release notes missing ${JSON.stringify(needle)}`);
     }
     const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
+    const canonicals = [...feed.matchAll(/<link\s+rel="irel:canonical"\s+href="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
     assert.ok(
-      feed.includes("https://www.precono.org/blog/2026-12-30-precono-sota-hardening/"),
+      canonicals.some(
+        (href) => href === "https://www.precono.org/blog/2026-12-30-precono-hardening-release/",
+      ),
       "NewsML-G2 feed missing hardening post",
     );
     const home = readFileSync(join("dist", "index.html"), "utf8");
-    assert.ok(home.includes("/blog/2026-12-30-precono-sota-hardening/"));
+    assert.ok(home.includes("/blog/2026-12-30-precono-hardening-release/"));
   });
 });
