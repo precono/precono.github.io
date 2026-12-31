@@ -38,6 +38,7 @@ Base URL: https://www.precono.org
 - [Interop comparison](https://www.precono.org/interop/): SARIF vs LSP vs OpenTelemetry vs Precono — jobs, non-goals and conversion paths.
 - [Adoption case study and reproducible benchmark](https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/): measured normalization, baseline noise reduction, agent token budget and verified safe-fix loop.
 - [Precono 0.1.6 hardening release notes](https://www.precono.org/blog/2026-12-30-precono-sota-hardening/): execution trust, release checksums, redaction coverage, MCP prompts/HTTP transport, transactional repair, custom adapters and collector retries.
+- [Precono 0.1.7 and 0.1.8 release notes](https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/): `precono init`/`doctor`, shell completions, Homebrew/Scoop packages, multi-architecture images and verified releases.
 - [Playground](https://www.precono.org/playground/): validate, canonicalize, migrate and fix documents in the browser.
 - [Specification (PS 0001)](https://www.precono.org/docs/): normative contract.
 - [MCP diagnostics convention (PS 0003)](https://www.precono.org/docs/documents/mcp-diagnostics-convention.html): returning Precono diagnostics in MCP tool results.
