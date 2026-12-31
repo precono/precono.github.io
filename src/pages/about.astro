@@ -99,6 +99,31 @@ import Base from "../layouts/Base.astro";
           when the contract grows.
         </p>
 
+        <h2>Who it is for</h2>
+        <ul>
+          <li><strong>Library, linter, compiler and tool authors</strong> who emit diagnostics or structured telemetry and want one portable contract.</li>
+          <li><strong>CI, build and platform engineers</strong> who normalize, baseline, gate and report findings from many tools.</li>
+          <li><strong>AI-agent, editor and integration developers</strong> who consume structured diagnostics, budgeted context and safe fixes.</li>
+          <li><strong>Observability, security and compliance teams</strong> that enforce classification, redaction, retention and audit requirements.</li>
+          <li><strong>Runtime implementers and standards maintainers</strong> building conforming Precono implementations across languages.</li>
+        </ul>
+
+        <h2>What it is used for</h2>
+        <ul>
+          <li><strong>Standardized library diagnostics</strong> — typed <code>Diagnostic</code> objects with namespaced codes, locations, fixes and profile-declared ownership instead of free-form strings.</li>
+          <li><strong>CI normalization and gating</strong> — run linters, compilers and custom checks, ingest SARIF or GitHub annotations, isolate new findings with baselines and changed-file scoping, and project to annotations, SARIF, JUnit, Checkstyle, Code Climate or agent summaries.</li>
+          <li><strong>Agent-assisted diagnosis and repair</strong> — <code>precono-mcp</code> exposes schema-grounded tools, budgeted context, workspace checks and consent-gated safe repair; PS 0003 defines diagnostics in MCP tool results.</li>
+          <li><strong>Editor diagnostics and quickfixes</strong> — <code>precono-lsp</code> and the VS Code extension serve pull diagnostics and machine-applicable fixes.</li>
+          <li><strong>Logging channels and telemetry routing</strong> — <code>Channel</code> and <code>LogEvent</code> declare structured telemetry; policy and <code>preconod</code> filter, route, sample and export to JSONL, OTLP or local sinks.</li>
+          <li><strong>Classification, redaction and provenance</strong> — public-through-secret labels, redaction boundaries, content keys, baselines, provenance and in-toto/SLSA-style attestations support safe sharing, replay and audit.</li>
+          <li><strong>Interoperability and conformance</strong> — import SARIF 2.1.0, project to SARIF/LSP/OTLP, and keep Rust, Ruby, Python, TypeScript and Go implementations aligned on the same conformance vectors.</li>
+        </ul>
+        <p>
+          Explore the <a href="/recipes/">role-based adoption recipes</a>, the
+          <a href="/interop/">SARIF/LSP/OpenTelemetry comparison</a> and the
+          <a href="/docs/">PS 0001 specification</a>.
+        </p>
+
         <h2>The ecosystem</h2>
         <div class="table-wrap">
           <table class="data">

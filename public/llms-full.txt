@@ -2,6 +2,20 @@
 
 > Precono is the shared data model for harmonized diagnostics and logging channels in multi-library toolchains. This file is a compact, self-contained guide for AI agents. Canonical URLs: https://www.precono.org/schema/0.3/, https://www.precono.org/docs/, https://www.precono.org/guide/.
 
+## What Precono is used for
+
+- **Standardized library diagnostics**: typed `Diagnostic` objects with namespaced codes, severity, locations, fixes and profile ownership instead of free-form strings.
+- **CI normalization and gating**: run tools through `precono run`, ingest SARIF/GitHub annotations, isolate new findings with baselines and changed-file scoping, and project to annotations, SARIF, JUnit, Checkstyle, Code Climate or agent context.
+- **Agent-assisted diagnosis and repair**: `precono-mcp` exposes schema-grounded tools, budgeted context, workspace checks and consent-gated safe repair; PS 0003 defines diagnostics in MCP tool results.
+- **Editor diagnostics and quickfixes**: `precono-lsp` and the VS Code extension serve pull diagnostics and convert fix edits into quickfix code actions.
+- **Logging channels and telemetry routing**: declare `Channel` and `LogEvent` telemetry, then filter, route, sample and export with policy and `preconod` to JSONL, OTLP or local sinks.
+- **Classification, redaction and provenance**: label messages public through secret, redact or drop at classification boundaries, and preserve content keys, baselines, provenance and in-toto/SLSA-style attestations for audit and replay.
+- **Interoperability and multi-language conformance**: import SARIF 2.1.0, project to SARIF/LSP/OTLP, and pass one shared conformance testsuite across Rust, Ruby, Python, TypeScript and Go.
+
+## Who it is for
+
+Library, linter, compiler and tool authors; CI, build and platform engineers; AI-agent, editor and integration developers; observability, security and compliance teams; and runtime implementers or standards maintainers.
+
 ## Contract summary (schema 0.3.0)
 
 - **Diagnostic**: JSON object with required `code` (`^[A-Z][A-Z0-9_]*$`), `severity` (`error`, `warning`, `info`, `hint`), `message` (string), `source` (`^[a-z][a-z0-9_]*$`). Optional: `schema_version`, `status` (`open`, `resolved`, `suppressed`), `classification` (`public`, `internal`, `private`, `secret`), `location`, `notes`, `related`, `fix`, `correlation_id`, `metadata`, `unmapped`.
