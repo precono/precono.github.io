@@ -33,6 +33,7 @@ Base URL: https://www.precono.org
 ## Guides and tools
 
 - [Documentation](https://www.precono.org/guide/): quick start, validation, profiles, federation, fixes, migration, MCP, LSP and SARIF.
+- CLI onboarding (Rust 0.1.7+): `precono init` detects project checks and writes a validated `.precono/config.json`; `precono doctor` validates the config, check commands and baseline status (`--json` supported).
 - [Adoption recipes](https://www.precono.org/recipes/): copy-paste paths for tool/linter authors, CI owners, AI agent users and regulated/enterprise services.
 - [Interop comparison](https://www.precono.org/interop/): SARIF vs LSP vs OpenTelemetry vs Precono — jobs, non-goals and conversion paths.
 - [Adoption case study and reproducible benchmark](https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/): measured normalization, baseline noise reduction, agent token budget and verified safe-fix loop.

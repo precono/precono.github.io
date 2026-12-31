@@ -390,7 +390,12 @@ precono version</code></pre>
             <code>precono report</code>, <code>precono profile</code>,
             <code>precono repair</code>, baseline/delta and changed-file flags,
             classification boundaries and <code>precono fix --diff/--verify</code>.
-            Configured check commands run without a shell in a scrubbed
+            <code>precono init</code> detects project checks and writes a
+            validated <code>.precono/config.json</code> (refusing to overwrite
+            without <code>--force</code>), and <code>precono doctor</code>
+            verifies the config, check working directories, command availability
+            and baseline status (with <code>--json</code> for machine-readable
+            output). Configured check commands run without a shell in a scrubbed
             environment (tokens and secrets are not inherited).</li>
             <li>Exit codes: <code>0</code> success, <code>1</code> validation or parse
             error (or remaining/new verified diagnostics), <code>2</code> usage or

@@ -56,7 +56,11 @@ const installCommands = `# Install the Rust reference toolchain on macOS/Linux (
 curl -fsSL https://github.com/precono/precono-rs/releases/latest/download/install.sh | sh
 
 # Or install from source on any platform
-cargo install precono`;
+cargo install precono
+
+# Create .precono/config.json from detected checks and validate the setup
+precono init
+precono doctor`;
 
 const toolAuthorCommands = `# Validate emitted documents and a profile in CI
 precono validate --profile profile.json --strict diagnostics.json
