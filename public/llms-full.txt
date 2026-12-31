@@ -129,12 +129,15 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 ## Install
 
 ```sh
+curl -fsSL https://github.com/precono/precono-rs/releases/latest/download/install.sh | sh  # Rust binaries, macOS/Linux (verifies SHA256SUMS)
+cargo install precono                  # Rust binaries: precono, preconod, precono-lsp, precono-mcp
 gem install precono                    # Ruby
-cargo add precono                      # Rust (also precono, preconod, precono-lsp, precono-mcp binaries)
 pip install precono                    # Python
 npm install precono                    # TypeScript (also precono/browser)
 go get github.com/precono/precono-go   # Go
 ```
+
+Rust releases attach the five platform archives, `precono-mcp-<version>.mcpb`, `precono.rb`, `scoop-precono.json`, `install.sh`, `SHA256SUMS` covering every asset, a deterministic CycloneDX 1.5 `sbom.json`, and GitHub build-provenance attestations covering the staged release assets. Verify with `scripts/verify-checksum.sh` and `gh attestation verify <asset> --repo precono/precono-rs`.
 
 ## More
 

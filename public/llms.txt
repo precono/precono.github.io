@@ -33,6 +33,7 @@ Base URL: https://www.precono.org
 - [Language server](https://github.com/precono/precono-rs): `precono-lsp` LSP 3.18 server (pull diagnostics, incremental sync, quickfix code actions).
 - [VS Code extension](https://github.com/precono/precono-vscode): automatic association for `*.precono.json` and `precono.json`.
 - [Agent Skill](https://github.com/precono/precono-skills): `skills/precono/SKILL.md` covering collector, baseline, redaction and verified-repair workflows.
+- [One-line installer](https://github.com/precono/precono-rs/releases/latest/download/install.sh): checksum-verified macOS/Linux installer for the Rust `precono`, `preconod`, `precono-lsp` and `precono-mcp` binaries; releases publish `SHA256SUMS`, CycloneDX `sbom.json` and build-provenance attestations.
 
 ## Runtimes
 
