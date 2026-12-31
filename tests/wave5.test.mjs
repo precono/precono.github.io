@@ -50,7 +50,7 @@ describe("persona adoption recipes and interop guide (issue #12)", () => {
       "precono report --format github-annotations",
       "--baseline .precono/baseline.json",
       "--diff-base origin/main",
-      "precono/precono-rs@v0.1.6",
+      "precono/precono-rs@v0.1.8",
       "precono-mcp",
       "precono_apply_fix",
       "precono_list_checks",
