@@ -39,6 +39,9 @@ describe("release supply-chain and installer documentation", () => {
       "CycloneDX",
       "gh attestation verify",
       "cargo install precono",
+      "multi-architecture",
+      "linux/arm64",
+      "VS Code release",
     ]) {
       assert.ok(recipes.includes(needle), `recipes missing ${JSON.stringify(needle)}`);
     }
@@ -66,6 +69,9 @@ describe("release supply-chain and installer documentation", () => {
       "SHA256SUMS",
       "CycloneDX 1.5",
       "attestation verify",
+      "multi-architecture",
+      "Go releases",
+      "VS Code releases",
     ]) {
       assert.ok(full.includes(needle), `llms-full missing ${JSON.stringify(needle)}`);
     }

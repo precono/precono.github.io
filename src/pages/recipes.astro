@@ -194,7 +194,12 @@ const policyExample = `{
         and <code>precono-mcp</code> into <code>~/.local/bin</code>. Releases
         also publish a CycloneDX <code>sbom.json</code> and GitHub
         build-provenance attestations; verify any asset with
-        <code>gh attestation verify</code>.
+        <code>gh attestation verify</code>. The Python, TypeScript, Go and Ruby
+        releases attach their distributions, CLIs or gems with checksums and
+        SBOMs, the VS Code release attaches a checksummed VSIX, and the
+        <code>preconod</code> / <code>precono-mcp</code> container images are
+        multi-architecture (<code>linux/amd64</code>,
+        <code>linux/arm64</code>) with OCI SBOM and provenance attestations.
       </p>
       <pre><code>{installCommands}</code></pre>
     </section>
