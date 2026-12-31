@@ -202,11 +202,14 @@ const policyExample = `{
         the archive against <code>SHA256SUMS</code> and installs
         <code>precono</code>, <code>preconod</code>, <code>precono-lsp</code>
         and <code>precono-mcp</code> into <code>~/.local/bin</code>. Releases
-        also publish a CycloneDX <code>sbom.json</code> and GitHub
-        build-provenance attestations; verify any asset with
-        <code>gh attestation verify</code>. The Python, TypeScript, Go and Ruby
-        releases attach their distributions, CLIs or gems with checksums and
-        SBOMs, the VS Code release attaches a checksummed VSIX, and the
+        also publish a CycloneDX <code>sbom.json</code>, GitHub
+        build-provenance attestations and an offline
+        <code>provenance.sigstore.json</code> bundle; verify any asset with
+        <code>gh attestation verify</code> (or offline with
+        <code>--bundle provenance.sigstore.json</code>). The Python,
+        TypeScript, Go and Ruby releases attach their distributions, CLIs or
+        gems with checksums and SBOMs, the VS Code release attaches a
+        checksummed VSIX, SBOM and provenance bundle, and the
         <code>preconod</code> / <code>precono-mcp</code> container images are
         multi-architecture (<code>linux/amd64</code>,
         <code>linux/arm64</code>) with OCI SBOM and provenance attestations.

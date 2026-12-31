@@ -51,7 +51,7 @@ Base URL: https://www.precono.org
 - [Language server](https://github.com/precono/precono-rs): `precono-lsp` LSP 3.18 server (pull diagnostics, incremental sync, quickfix code actions).
 - [VS Code extension](https://github.com/precono/precono-vscode): automatic association for `*.precono.json` and `precono.json`.
 - [Agent Skill](https://github.com/precono/precono-skills): `skills/precono/SKILL.md` covering collector, baseline, redaction and verified-repair workflows.
-- [One-line installer](https://github.com/precono/precono-rs/releases/latest/download/install.sh): checksum-verified macOS/Linux installer for the Rust `precono`, `preconod`, `precono-lsp` and `precono-mcp` binaries; releases publish `SHA256SUMS`, CycloneDX `sbom.json` and build-provenance attestations. Python, TypeScript, Go and Ruby releases attach distributions/CLIs/gems with checksums and SBOMs; VS Code releases attach a checksummed VSIX; `preconod` and `precono-mcp` images are multi-arch (`linux/amd64`, `linux/arm64`) with OCI SBOM and provenance attestations.
+- [One-line installer](https://github.com/precono/precono-rs/releases/latest/download/install.sh): checksum-verified macOS/Linux installer for the Rust `precono`, `preconod`, `precono-lsp` and `precono-mcp` binaries; releases publish `SHA256SUMS`, CycloneDX `sbom.json`, build-provenance attestations and an offline `provenance.sigstore.json` bundle. Python, TypeScript, Go and Ruby releases attach distributions/CLIs/gems with checksums, SBOMs and provenance bundles; VS Code releases attach a checksummed VSIX, SBOM and provenance bundle; `preconod` and `precono-mcp` images are multi-arch (`linux/amd64`, `linux/arm64`) with OCI SBOM and provenance attestations.
 
 ## Runtimes
 
