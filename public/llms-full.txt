@@ -52,6 +52,7 @@ precono repair --check NAME [--max-rounds N] [--config FILE] [--output FILE]
 precono schema [NAME]
 precono init [--dir DIR] [--force] [--preset NAME]...
 precono doctor [--config FILE] [--dir DIR] [--json]
+precono completions bash|zsh|fish|powershell
 precono version
 ```
 
@@ -61,6 +62,7 @@ Exit codes: `0` ok, `1` validation/parse error (or remaining verified diagnostic
 - `repair --check NAME [--max-rounds N]`: runs the configured check, applies safe fixes transactionally in place, reruns and verifies in rounds; JSON report with rounds/applied/skipped/resolved/remaining/new/keys/changed_files/round_details; exit `1` on remaining or new diagnostics.
 - `init`: creates `.precono/config.json` with checks detected from Cargo.toml, Python project files, package.json and go.mod (or explicit `--preset` names), includes the default baseline path, validates the generated config and refuses to overwrite without `--force`.
 - `doctor`: validates the config, resolves check working directories, checks each command on PATH (or relative to its working directory), reports baseline status and exits `1` on errors; `--json` prints a canonical report.
+- `completions SHELL`: prints a completion script for bash, zsh, fish or powershell covering commands, subcommands and common options.
 - `collect --merge`: merges Diagnostic messages into one Diagnostics payload; `--from sarif` and `--from github-annotations` ingest foreign artifacts.
 - Configured check commands run without a shell in a scrubbed environment (PATH/HOME/toolchain/temp/locale only; tokens and cloud/CI secrets are dropped). Custom checks use `"preset": "custom"` with a declarative `adapter` (`format`: `json`/`jsonl`/`regex`; `items`; dot-path/named-group `fields` for `code`, `message`, `severity`, `file`, `line`, `column`, `end_line`, `end_column`, `notes`; optional `source`, `code_prefix`, `default_severity`, `stream`).
 - Workflow commands (Rust reference CLI 0.1.5+): `run` presets `cargo-json`, `clippy`, `sarif`, `gcc`/`clang` (JSON or stderr text), `eslint`, `ruff`, `mypy`, `pyright`, `go-vet`; commands are argv arrays (no shell). `report` formats: `text`, `agent`, `github-annotations`, `junit`, `checkstyle`, `codeclimate`, `sarif`, `otlp-json`, `otlp-proto`. `collect`/`report`/`fix` share `.precono/config.json` checks and baseline flags: `--baseline FILE` (new content keys only unless `--include-unchanged`), `--update-baseline FILE`, `--diff-out FILE`, `--changed-files FILE`, `--diff-base REF`, plus classification boundary flags `--max-classification LEVEL` and `--redaction-mode redact|drop`. Baseline diff/update runs over the full diagnostic set before changed-file scoping.
@@ -149,6 +151,9 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 ```sh
 curl -fsSL https://github.com/precono/precono-rs/releases/latest/download/install.sh | sh  # Rust binaries, macOS/Linux (verifies SHA256SUMS)
 cargo install precono                  # Rust binaries: precono, preconod, precono-lsp, precono-mcp
+brew install precono/tap/precono       # Homebrew (macOS/Linux)
+scoop bucket add precono https://github.com/precono/scoop-bucket  # Scoop (Windows)
+scoop install precono
 gem install precono                    # Ruby
 pip install precono                    # Python
 npm install precono                    # TypeScript (also precono/browser)

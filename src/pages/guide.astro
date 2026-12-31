@@ -395,8 +395,10 @@ precono version</code></pre>
             without <code>--force</code>), and <code>precono doctor</code>
             verifies the config, check working directories, command availability
             and baseline status (with <code>--json</code> for machine-readable
-            output). Configured check commands run without a shell in a scrubbed
-            environment (tokens and secrets are not inherited).</li>
+            output). <code>precono completions bash|zsh|fish|powershell</code>
+            prints a shell completion script. Configured check commands run
+            without a shell in a scrubbed environment (tokens and secrets are
+            not inherited).</li>
             <li>Exit codes: <code>0</code> success, <code>1</code> validation or parse
             error (or remaining/new verified diagnostics), <code>2</code> usage or
             I/O error.</li>
