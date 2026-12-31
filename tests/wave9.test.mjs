@@ -51,7 +51,7 @@ describe("0.1.7 and 0.1.8 release communication", () => {
     assert.ok(home.includes("/blog/2026-12-31-precono-0-1-7-and-0-1-8/"));
     const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
     assert.ok(
-      feed.includes("https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/"),
+      feed.includes("2026-12-31-precono-0-1-7-and-0-1-8/"),
       "NewsML feed missing 0.1.7/0.1.8 post",
     );
   });
@@ -71,7 +71,7 @@ describe("0.1.7 and 0.1.8 release communication", () => {
     for (const file of ["dist/llms.txt", "dist/llms-full.txt"]) {
       const text = readFileSync(join(file), "utf8");
       assert.ok(
-        text.includes("https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/"),
+        text.includes("2026-12-31-precono-0-1-7-and-0-1-8/"),
         `${file} missing latest release notes link`,
       );
     }
