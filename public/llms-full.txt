@@ -144,6 +144,7 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 - Interop comparison (SARIF vs LSP vs OpenTelemetry vs Precono): https://www.precono.org/interop/
 - Reproducible case-study benchmark: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/ (script `public/benchmark/case-study/case-study-benchmark.mjs`, fixture `public/benchmark/case-study/fixture`, results `public/benchmark/case-study/results.json`).
 - SOTA hardening release notes (0.1.6): https://www.precono.org/blog/2026-12-30-precono-sota-hardening/
+- 0.1.7 and 0.1.8 release notes (init/doctor, completions, Homebrew/Scoop, multi-arch images): https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/
 - Conformance classes (core, workflow, mcp, lsp, collector) and governance are defined in PS 0001: https://www.precono.org/docs/documents/precono-spec.html
 
 ## Install
@@ -169,6 +170,7 @@ Rust releases attach the five platform archives, `precono-mcp-<version>.mcpb`, `
 - Interop comparison: https://www.precono.org/interop/
 - Adoption case study: https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/
 - Hardening release notes: https://www.precono.org/blog/2026-12-30-precono-sota-hardening/
+- 0.1.7 and 0.1.8 release notes: https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/
 - Playground: https://www.precono.org/playground/
 - Schema reference: https://www.precono.org/schema/
 - Specification: https://www.precono.org/docs/
