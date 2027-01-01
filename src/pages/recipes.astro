@@ -63,6 +63,12 @@ brew install precono/tap/precono
 scoop bucket add precono https://github.com/precono/scoop-bucket
 scoop install precono
 
+# Language runtimes (precompiled platform gems and wheels where available)
+gem install precono        # Linux, macOS, Windows platform gems + pure-Ruby fallback
+pip install precono        # manylinux, musllinux, macOS universal2, Windows wheels
+npm install precono        # Node 22+ and browser, embedded WebAssembly core
+go get github.com/precono/precono-go
+
 # Create .precono/config.json from detected checks, validate and add completions
 precono init
 precono doctor
