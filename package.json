@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Public site for Precono \u2014 the shared core data model for harmonized diagnostics and logging channels in multi-library toolchains.",
+  "description": "Public site for Precono — the shared core data model for harmonized diagnostics and logging channels in multi-library toolchains.",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/generate-profile-index.mjs && astro build && node scripts/emit-newsml.mjs",
+    "build": "node scripts/generate-profile-index.mjs && astro build && node scripts/emit-newsml.mjs && pagefind --site dist",
     "preview": "astro preview",
     "benchmark:case-study": "node public/benchmark/case-study/case-study-benchmark.mjs",
     "check:conformance": "node scripts/site-conformance-check.mjs",
@@ -21,7 +21,8 @@
   "devDependencies": {
     "js-yaml": "^5.6.0",
     "marked": "^18.4.1",
-    "newsmlg2": "^0.3.2"
+    "newsmlg2": "^0.3.2",
+    "pagefind": "^1.6.0"
   },
   "engines": {
     "node": ">=22.12.0"
