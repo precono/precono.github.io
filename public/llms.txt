@@ -57,7 +57,7 @@ Base URL: https://www.precono.org
 
 - [precono-rs](https://github.com/precono/precono-rs): Rust crate, `precono` CLI, `preconod`, `precono-lsp`, `precono-mcp`
 - [precono-ruby](https://github.com/precono/precono-ruby): Ruby gem `precono`
-- [precono-python](https://github.com/precono/precono-python): Python package `precono`
+- [precono-python](https://github.com/precono/precono-py): Python package `precono`
 - [precono-ts](https://github.com/precono/precono-ts): TypeScript package `precono` (including `precono/browser`)
 - [precono-go](https://github.com/precono/precono-go): Go module `github.com/precono/precono-go`
 - [Conformance testsuite](https://github.com/precono/precono-testsuite)

@@ -393,7 +393,7 @@ finished.
 - Conformance testsuite: [github.com/precono/precono-testsuite](https://github.com/precono/precono-testsuite)
 - Runtimes: [precono-rs](https://github.com/precono/precono-rs),
   [precono-ruby](https://github.com/precono/precono-ruby),
-  [precono-python](https://github.com/precono/precono-python),
+  [precono-python](https://github.com/precono/precono-py),
   [precono-ts](https://github.com/precono/precono-ts)
 
 Precono is an open source project of Ribose. If you maintain a library stack
