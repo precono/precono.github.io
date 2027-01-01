@@ -13,6 +13,7 @@ import {
   toGithubAnnotations,
   validate,
 } from "precono/browser";
+import { assertNewsmlLink } from "./newsml.mjs";
 
 const ARTIFACTS = [
   join("dist", "playground", "index.html"),
@@ -268,8 +269,9 @@ describe("browser playground runtime (issue #9)", () => {
       assert.ok(post.includes(needle), `blog post missing ${JSON.stringify(needle)}`);
     }
     const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
-    assert.ok(
-      feed.includes("https://www.precono.org/blog/2026-12-30-precono-0-3-0/"),
+    assertNewsmlLink(
+      feed,
+      "https://www.precono.org/blog/2026-12-30-precono-0-3-0/",
       "NewsML-G2 feed is missing the 0.3.0 digest",
     );
   });

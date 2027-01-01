@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { profileDigest } from "../scripts/profile-index.mjs";
+import { assertNewsmlLink } from "./newsml.mjs";
 
 const VERSION = "0.3";
 const PUBLIC_SCHEMA = join("public", "schema", VERSION);
@@ -315,8 +316,9 @@ describe("hosted profile index and wave-3 documentation (issue #7)", () => {
       assert.ok(post.includes(needle), `blog post is missing ${JSON.stringify(needle)}`);
     }
     const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
-    assert.ok(
-      feed.includes("https://www.precono.org/blog/2026-12-30-precono-0-3-0/"),
+    assertNewsmlLink(
+      feed,
+      "https://www.precono.org/blog/2026-12-30-precono-0-3-0/",
       "NewsML-G2 feed is missing the 0.3.0 digest",
     );
   });
