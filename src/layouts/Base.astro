@@ -124,6 +124,12 @@ const structuredData = JSON.stringify({
         </nav>
 
         <div class="header-actions">
+          <button class="theme-toggle search-toggle" type="button" id="search-toggle" aria-label="Search the site" title="Search (Ctrl/⌘ K)">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
           <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle colour theme">
             <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -137,7 +143,15 @@ const structuredData = JSON.stringify({
       </div>
     </header>
 
-    <main id="main">
+    <dialog id="site-search" class="site-search" aria-label="Search the site">
+      <form method="dialog" class="search-form">
+        <input id="search-input" type="search" placeholder="Search Precono…" autocomplete="off" aria-label="Search query" />
+        <button type="submit" class="search-close" aria-label="Close search">Esc</button>
+      </form>
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+    </dialog>
+
+    <main id="main" data-pagefind-body>
       <slot />
     </main>
 
@@ -186,6 +200,85 @@ const structuredData = JSON.stringify({
       </div>
     </footer>
 
+    <script is:inline>
+      (function () {
+        var dialog = document.getElementById("site-search");
+        var toggle = document.getElementById("search-toggle");
+        var input = document.getElementById("search-input");
+        var results = document.getElementById("search-results");
+        if (!dialog || !toggle || !input || !results) return;
+        var pagefind = null;
+        var loading = null;
+        function loadPagefind() {
+          if (!loading) {
+            loading = import("/pagefind/pagefind.js")
+              .then(function (mod) { pagefind = mod; return mod; })
+              .catch(function () { return null; });
+          }
+          return loading;
+        }
+        async function runSearch(query) {
+          var q = query.trim();
+          results.textContent = "";
+          if (!q) return;
+          var mod = await loadPagefind();
+          if (!mod) {
+            results.textContent = "Search is available in the built site.";
+            return;
+          }
+          var search = await mod.search(q);
+          var items = await Promise.all(
+            search.results.slice(0, 8).map(function (result) { return result.data(); }),
+          );
+          if (!items.length) {
+            results.textContent = 'No results for "' + q + '".';
+            return;
+          }
+          items.forEach(function (item) {
+            var link = document.createElement("a");
+            link.className = "search-result";
+            link.href = item.url;
+            var title = document.createElement("span");
+            title.className = "search-result-title";
+            title.textContent = item.meta && item.meta.title ? item.meta.title : item.url;
+            var excerpt = document.createElement("span");
+            excerpt.className = "search-result-excerpt";
+            excerpt.innerHTML = item.excerpt || "";
+            link.appendChild(title);
+            link.appendChild(excerpt);
+            results.appendChild(link);
+          });
+        }
+        var timer;
+        input.addEventListener("input", function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { runSearch(input.value); }, 120);
+        });
+        toggle.addEventListener("click", function () {
+          if (typeof dialog.showModal === "function") {
+            if (!dialog.open) dialog.showModal();
+          } else {
+            dialog.setAttribute("open", "");
+          }
+          input.focus();
+          loadPagefind();
+        });
+        document.addEventListener("keydown", function (event) {
+          var target = event.target;
+          var typing = target && target.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            toggle.click();
+          } else if (event.key === "/" && !typing && !dialog.open) {
+            event.preventDefault();
+            toggle.click();
+          }
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog) dialog.close();
+        });
+      })();
+    </script>
     <script is:inline>
       (function () {
         var root = document.documentElement;
