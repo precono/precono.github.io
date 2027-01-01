@@ -148,12 +148,12 @@ import Base from "../layouts/Base.astro";
               </tr>
               <tr>
                 <td><a href="https://github.com/precono/precono-ruby">precono-ruby</a></td>
-                <td>Ruby gem: frozen, Ractor-safe <code>Data</code> value objects with a Magnus native extension over the Rust core</td>
+                <td>Ruby gem: frozen, Ractor-safe <code>Data</code> value objects; precompiled native platform gems with the Magnus extension over the Rust core, plus a stdlib-only pure-Ruby fallback</td>
                 <td>Runtime</td>
               </tr>
               <tr>
                 <td><a href="https://github.com/precono/precono-py">precono-python</a></td>
-                <td>Python package: frozen dataclasses with a PyO3 native extension over the Rust core</td>
+                <td>Python package: frozen dataclasses; precompiled abi3 wheels with the PyO3 native extension over the Rust core, plus sdist</td>
                 <td>Runtime</td>
               </tr>
               <tr>
@@ -199,6 +199,19 @@ import Base from "../layouts/Base.astro";
             </tbody>
           </table>
         </div>
+
+        <h2>Distribution platforms</h2>
+        <p>
+          Every runtime publishes precompiled artifacts for its supported
+          platforms:
+        </p>
+        <ul>
+          <li><strong>Ruby (<code>precono</code>)</strong>: <code>gem install precono</code> — precompiled Magnus platform gems for Linux x86_64/aarch64 (GNU libc and musl), macOS x86_64/arm64 and Windows x64/arm64 UCRT; the pure-Ruby <code>ruby</code> platform gem installs without Rust, cargo, make or Ruby headers.</li>
+          <li><strong>Python (<code>precono</code>)</strong>: <code>pip install precono</code> — abi3 wheels for manylinux2014 x86_64/aarch64, manylinux_2_28 ppc64le/s390x, musllinux_1_2 x86_64/aarch64/armv7l/riscv64, macOS universal2 and Windows amd64/arm64/x86, plus sdist.</li>
+          <li><strong>Rust (<code>precono</code>)</strong>: crates.io plus release archives for Linux x86_64/aarch64, macOS x86_64/arm64 and Windows x86_64, <code>install.sh</code>, Homebrew, Scoop and container images.</li>
+          <li><strong>TypeScript (<code>precono</code>)</strong>: npm package with the embedded WebAssembly Rust core for Node and the <code>precono/browser</code> entry.</li>
+          <li><strong>Go (<code>precono</code>)</strong>: module with bundled cgo static libraries and a pure-Go fallback.</li>
+        </ul>
 
         <h2>Open source</h2>
         <p>

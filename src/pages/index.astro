@@ -432,13 +432,14 @@ import Base from "../layouts/Base.astro";
           <a class="project-card" href="https://github.com/precono/precono-ruby">
             <span class="project-lang">Ruby</span>
             <h3>precono-ruby</h3>
-            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable, with the <code>precono</code> CLI; validation and canonical JSON run in the Rust core through a Magnus native extension.</p>
-            <span class="project-foot">gem <code>precono</code> · Ruby ≥ 3.2</span>
+            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable, with the <code>precono</code> CLI; precompiled native gems carry the Magnus Rust extension for Linux (x86_64/aarch64, GNU libc and musl), macOS (x86_64/arm64) and Windows (x64/arm64 UCRT), with a stdlib-only pure-Ruby fallback.</p>
+            <span class="project-foot">gem <code>precono</code> · Ruby ≥ 3.1 · 8 native platforms</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-py">
             <span class="project-lang">Python</span>
             <h3>precono-python</h3>
-            <p>Frozen dataclasses, <code>precono</code> CLI and pytest conformance suite; validation and canonical JSON run in the Rust core through a PyO3 native extension.</p>
+            <p>Frozen dataclasses, <code>precono</code> CLI and pytest conformance suite; precompiled abi3 wheels carry the PyO3 Rust extension for Linux (manylinux x86_64/aarch64/ppc64le/s390x and musllinux x86_64/aarch64/armv7l/riscv64), macOS universal2 and Windows (amd64/arm64/x86).</p>
+            <span class="project-foot">PyPI <code>precono</code> · Python ≥ 3.9 · 12 platform wheels</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-ts">
             <span class="project-lang">TypeScript</span>

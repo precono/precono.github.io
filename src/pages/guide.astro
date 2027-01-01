@@ -66,6 +66,39 @@ import Base from "../layouts/Base.astro";
             (also published as <code>provenance.intoto.jsonl</code>, the same
             Sigstore bundle under the SLSA JSONL filename convention).
           </p>
+          <h3>Runtimes and precompiled platforms</h3>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Runtime</th><th>Install</th><th>Precompiled platforms</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Ruby</td>
+                  <td><code>gem install precono</code></td>
+                  <td>Magnus native platform gems for Linux x86_64/aarch64 (GNU libc and musl), macOS x86_64/arm64 and Windows x64/arm64 UCRT (Ruby 3.1–4.0); pure-Ruby <code>ruby</code> platform gem fallback.</td>
+                </tr>
+                <tr>
+                  <td>Python</td>
+                  <td><code>pip install precono</code></td>
+                  <td>PyO3 abi3 wheels for manylinux2014 x86_64/aarch64, manylinux_2_28 ppc64le/s390x, musllinux_1_2 x86_64/aarch64/armv7l/riscv64, macOS universal2 and Windows amd64/arm64/x86; sdist.</td>
+                </tr>
+                <tr>
+                  <td>TypeScript</td>
+                  <td><code>npm install precono</code></td>
+                  <td>Rust core compiled to WebAssembly for Node 22+ and the <code>precono/browser</code> entry.</td>
+                </tr>
+                <tr>
+                  <td>Go</td>
+                  <td><code>go get github.com/precono/precono-go</code></td>
+                  <td>cgo bundled static libraries for Linux, macOS and Windows, with a pure-Go <code>CGO_ENABLED=0</code> fallback.</td>
+                </tr>
+                <tr>
+                  <td>Rust</td>
+                  <td><code>cargo install precono</code></td>
+                  <td>Release archives for Linux x86_64/aarch64, macOS x86_64/arm64 and Windows x86_64, <code>install.sh</code>, Homebrew, Scoop and container images.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p>Messages are plain JSON objects with snake_case attributes.</p>
           <h3>A Diagnostic</h3>
 <pre><code>&#123;
