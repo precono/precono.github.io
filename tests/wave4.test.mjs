@@ -252,7 +252,7 @@ describe("browser playground runtime (issue #9)", () => {
       "/blog/2026-12-30-precono-0-3-0/",
       "precono-mcp",
       "from_sarif",
-      "440",
+      "441",
       "18 vector files",
       'href="/playground/"',
       'href="/radar/"',

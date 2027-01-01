@@ -302,7 +302,7 @@ describe("hosted profile index and wave-3 documentation (issue #7)", () => {
       "precono-go",
       "precono-vscode",
       "precono-lsp",
-      "440 cases",
+      "441 cases",
       "Rust · Ruby · Python · TypeScript · Go",
       "/blog/2026-12-30-precono-0-3-0/",
     ]) {
