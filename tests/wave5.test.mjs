@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { profileDigest } from "../scripts/profile-index.mjs";
+import { assertNewsmlLink } from "./newsml.mjs";
 
 const ARTIFACTS = [
   join("dist", "recipes", "index.html"),
@@ -211,8 +212,9 @@ describe("adoption case study and reproducible benchmark (issue #13)", () => {
       assert.ok(html.includes(needle), `case study missing ${JSON.stringify(needle)}`);
     }
     const feed = readFileSync(join("dist", "news-data", "newsml.xml"), "utf8");
-    assert.ok(
-      feed.includes("https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/"),
+    assertNewsmlLink(
+      feed,
+      "https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/",
       "NewsML-G2 feed is missing the case-study post",
     );
   });
