@@ -204,9 +204,12 @@ const policyExample = `{
         and <code>precono-mcp</code> into <code>~/.local/bin</code>. Releases
         also publish a CycloneDX <code>sbom.json</code>, GitHub
         build-provenance attestations and an offline
-        <code>provenance.sigstore.json</code> bundle; verify any asset with
+        <code>provenance.sigstore.json</code> bundle (also published as
+        <code>provenance.intoto.jsonl</code>, the same Sigstore bundle under
+        the SLSA JSONL filename convention); verify any asset with
         <code>gh attestation verify</code> (or offline with
-        <code>--bundle provenance.sigstore.json</code>). The Python,
+        <code>--bundle provenance.sigstore.json</code> or
+        <code>--bundle provenance.intoto.jsonl</code>). The Python,
         TypeScript, Go and Ruby releases attach their distributions, CLIs or
         gems with checksums and SBOMs, the VS Code release attaches a
         checksummed VSIX, SBOM and provenance bundle, and the
