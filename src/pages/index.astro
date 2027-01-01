@@ -274,7 +274,7 @@ import Base from "../layouts/Base.astro";
             <h3>Language server &amp; Go runtime</h3>
             <p><code>precono-lsp</code> 3.18 serves pull/workspace diagnostics,
             incremental sync and preferred quickfixes to the VS Code extension;
-            a stdlib-only Go runtime passes the same 441 conformance cases.</p>
+            a Go runtime backed by the same Rust core passes the same 441 conformance cases.</p>
           </article>
           <article class="project-card">
             <span class="project-lang">mcp · agents</span>
@@ -385,7 +385,8 @@ import Base from "../layouts/Base.astro";
             <span class="project-lang">runtimes</span>
             <h3>Many runtimes</h3>
             <p>Rust engine, Ruby gem, Python package, TypeScript package, Go
-            module and VS Code extension. Stdlib-only, validated against the
+            module and VS Code extension. Validation and canonical JSON share the
+            Rust core, validated against the
             same schema.</p>
             <span class="project-foot">rs · ruby · python · ts · go · vscode</span>
           </article>
@@ -431,25 +432,24 @@ import Base from "../layouts/Base.astro";
           <a class="project-card" href="https://github.com/precono/precono-ruby">
             <span class="project-lang">Ruby</span>
             <h3>precono-ruby</h3>
-            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable, with the <code>precono</code> CLI. Stdlib only.</p>
+            <p>Frozen <code>Data</code> value objects, deeply frozen and Ractor-shareable, with the <code>precono</code> CLI; validation and canonical JSON run in the Rust core through a Magnus native extension.</p>
             <span class="project-foot">gem <code>precono</code> · Ruby ≥ 3.2</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-py">
             <span class="project-lang">Python</span>
             <h3>precono-python</h3>
-            <p>Frozen dataclasses, stdlib validation loaded from the schema submodule, <code>precono</code> CLI and pytest conformance suite.</p>
-            <span class="project-foot">package <code>precono</code> · stdlib only</span>
+            <p>Frozen dataclasses, <code>precono</code> CLI and pytest conformance suite; validation and canonical JSON run in the Rust core through a PyO3 native extension.</p>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-ts">
             <span class="project-lang">TypeScript</span>
             <h3>precono-ts</h3>
-            <p>Typed models and <code>parse*</code> / <code>*ToJson</code> functions, <code>precono</code> CLI and the <code>precono/browser</code> entry with an embedded schema.</p>
+            <p>Typed models and <code>parse*</code> / <code>*ToJson</code> functions, <code>precono</code> CLI and the <code>precono/browser</code> entry; validation and canonical JSON run in the Rust core compiled to WebAssembly.</p>
             <span class="project-foot">npm <code>precono</code> · ESM · Node ≥ 22</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-go">
             <span class="project-lang">Go</span>
             <h3>precono-go</h3>
-            <p>Standard-library-only Go module with embedded schema validation, the full derived/policy/projection helper surface and the <code>precono</code> CLI.</p>
+            <p>Go module with the full derived/policy/projection helper surface and the <code>precono</code> CLI; validation and canonical JSON run in the Rust core via cgo (pure-Go fallback with <code>CGO_ENABLED=0</code>).</p>
             <span class="project-foot">module <code>github.com/precono/precono-go</code> · Go ≥ 1.22</span>
           </a>
           <a class="project-card" href="https://github.com/precono/precono-vscode">
