@@ -1,6 +1,6 @@
 ---
-title: "Adoption case study: normalizing real toolchains, cutting CI noise and verifying safe fixes"
-description: "A reproducible benchmark on a small multi-language fixture, measured with the Rust precono CLI: four real tools normalized, baseline noise reduction from 7 to 2 diagnostics, 88.3% fewer agent-context tokens at a fixed budget, and a verified safe-fix loop."
+title: "Adoption case study: real toolchains, less CI noise and verified fixes"
+description: "A reproducible benchmark on a multi-language fixture: four real tools normalized, seven findings cut to two, 88.3% smaller agent context and a verified safe-fix loop."
 date: 2026-12-30
 authors:
   - Precono contributors
@@ -107,7 +107,7 @@ the shared conformance vectors rather than this CLI benchmark.
 
 ## Reproduce it
 
-From a clean checkout of this site with Node ≥ 22 and `precono` 0.1.5 on
+Ready to check the numbers yourself? From a clean checkout of this site with Node ≥ 22 and `precono` 0.1.5 on
 `PATH` (for example `cargo install precono --version 0.1.5` or a release
 archive), plus ruff, mypy, clang and cargo:
 

@@ -1,6 +1,6 @@
 ---
-title: "Precono 0.1.6 hardening release: execution trust, verified releases, repair workflows and MCP HTTP"
-description: "The Rust reference runtime 0.1.6 makes configured check execution explicit, scrubs check environments, verifies release artifacts, expands redaction, adds transactional repair and custom adapters, and gives precono-mcp prompts, precise output schemas and authenticated HTTP transport."
+title: "Precono 0.1.6 hardening: execution trust, repair workflows and MCP HTTP"
+description: "Rust 0.1.6 makes configured check execution explicit, verifies releases, expands redaction, adds transactional repair and MCP HTTP transport."
 date: 2026-12-30
 authors:
   - Precono contributors
@@ -171,4 +171,5 @@ changes, and matching specification updates for workflow/MCP/collector changes.
 
 See the [adoption recipes](https://www.precono.org/recipes/) and [agent
 guides](https://www.precono.org/llms-full.txt) for updated copy-paste
-configurations.
+configurations. Have a check that does not normalize cleanly? Open an issue
+with the raw output and the normalized payload.
