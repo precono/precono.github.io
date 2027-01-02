@@ -41,7 +41,7 @@ describe("0.1.6 hardening release documentation", () => {
       "--http-retries",
       "--http-header",
       "precono-mcp --http",
-      "precono/precono-rs@v0.1.10",
+      "precono/precono-rs@v0.3.0",
       "max-classification: internal",
       "custom",
     ]) {
@@ -49,7 +49,7 @@ describe("0.1.6 hardening release documentation", () => {
     }
     const guide = readFileSync(join("dist", "guide", "index.html"), "utf8");
     for (const needle of [
-      "Rust reference workflow CLI (0.1.6+)",
+      "Rust reference workflow CLI (0.3.0+)",
       "--allow-exec",
       "--trusted-config-sha256",
       "oauth-protected-resource",

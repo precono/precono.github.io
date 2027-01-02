@@ -33,13 +33,14 @@ Base URL: https://www.precono.org
 ## Guides and tools
 
 - [Documentation](https://www.precono.org/guide/): quick start, validation, profiles, federation, fixes, migration, MCP, LSP and SARIF.
-- CLI onboarding (Rust 0.1.7+): `precono init` detects project checks and writes a validated `.precono/config.json`; `precono doctor` validates the config, check commands and baseline status (`--json` supported); `precono completions bash|zsh|fish|powershell` prints shell completions (0.1.8+). Install via `brew install precono/tap/precono` or `scoop bucket add precono https://github.com/precono/scoop-bucket && scoop install precono`.
+- CLI onboarding (Rust 0.3.0+): `precono init` detects project checks and writes a validated `.precono/config.json`; `precono doctor` validates the config, check commands and baseline status (`--json` supported); `precono completions bash|zsh|fish|powershell` prints shell completions. Install via `brew install precono/tap/precono` or `scoop bucket add precono https://github.com/precono/scoop-bucket && scoop install precono`.
 - [Adoption recipes](https://www.precono.org/recipes/): copy-paste paths for tool/linter authors, CI owners, AI agent users and regulated/enterprise services.
 - [Interop comparison](https://www.precono.org/interop/): SARIF vs LSP vs OpenTelemetry vs Precono — jobs, non-goals and conversion paths.
 - [Adoption case study and reproducible benchmark](https://www.precono.org/blog/2026-12-30-precono-adoption-case-study/): measured normalization, baseline noise reduction, agent token budget and verified safe-fix loop.
 - [Precono 0.1.6 hardening release notes](https://www.precono.org/blog/2026-12-30-precono-hardening-release/): execution trust, release checksums, redaction coverage, MCP prompts/HTTP transport, transactional repair, custom adapters and collector retries.
 - [Precono 0.1.7 and 0.1.8 release notes](https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/): `precono init`/`doctor`, shell completions, Homebrew/Scoop packages, multi-architecture images and verified releases.
 - [Precono 0.1.10 platform update](https://www.precono.org/blog/2027-01-02-precono-0-1-9-and-0-1-10/): Linux musl and Windows ARM64 binaries, Ruby 4.1 platform gems and runtime alignment with core 0.1.9.
+- Runtime versions: `MAJOR.MINOR.PATCH` is `engine_major.engine_minor.runtime_patch`; engine 0.3 runtimes are aligned at `0.3.0` (Rust, Ruby, Python, TypeScript, Go).
 - [Playground](https://www.precono.org/playground/): validate, canonicalize, migrate and fix documents in the browser.
 - [Specification (PS 0001)](https://www.precono.org/docs/): normative contract.
 - [MCP diagnostics convention (PS 0003)](https://www.precono.org/docs/documents/mcp-diagnostics-convention.html): returning Precono diagnostics in MCP tool results.

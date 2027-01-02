@@ -420,7 +420,7 @@ precono version</code></pre>
             <li><code>migrate</code> upgrades schema 0.1/0.2 documents to 0.3.0;
             <code>fix</code> applies the diagnostic fixes to artifact files
             (see <a href="#fixes">Fixes &amp; migration</a>).</li>
-            <li><strong>Rust reference workflow CLI (0.1.6+)</strong>:
+            <li><strong>Rust reference workflow CLI (0.3.0+)</strong>:
             <code>precono run</code> (built-in presets and declarative
             <code>custom</code> adapters), <code>precono collect --from</code>,
             <code>precono report</code>, <code>precono profile</code>,
@@ -706,6 +706,18 @@ precono version</code></pre>
             any change that is not additive. Unknown fields from newer emitters
             are preserved in <code>unmapped</code>, so older consumers keep
             working.
+          </p>
+          <p>
+            Runtime package versions follow the engine version:
+            <code>MAJOR.MINOR.PATCH</code> reads as
+            <code>engine_major.engine_minor.runtime_patch</code>, where the
+            first two components match the schema version the runtime
+            implements (<code>0.3</code> now) and the patch increments
+            independently for runtime releases. The aligned runtime releases
+            for engine 0.3 are <code>0.3.0</code> across Rust, Ruby, Python,
+            TypeScript and Go. A runtime patch does not change
+            <code>schema_version</code>, and the runtime version is never
+            written into messages.
           </p>
         </section>
 
