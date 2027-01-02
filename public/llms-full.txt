@@ -146,6 +146,7 @@ LSP 3.18 over stdio (Content-Length framed): incremental UTF-16 document sync; p
 - Hardening release notes (0.1.6): https://www.precono.org/blog/2026-12-30-precono-hardening-release/
 - 0.1.7 and 0.1.8 release notes (init/doctor, completions, Homebrew/Scoop, multi-arch images): https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/
 - 0.1.10 platform update (Linux musl, Windows ARM64, Ruby 4.1, runtime alignment): https://www.precono.org/blog/2027-01-02-precono-0-1-9-and-0-1-10/
+- 0.3.0 runtime alignment release notes: https://www.precono.org/blog/2027-01-02-precono-runtimes-align-with-engine-0-3-0/
 - Conformance classes (core, workflow, mcp, lsp, collector) and governance are defined in PS 0001: https://www.precono.org/docs/documents/precono-spec.html
 
 ## Install
@@ -175,6 +176,7 @@ Rust releases attach eight platform archives (Linux glibc and musl for x86_64 an
 - Hardening release notes: https://www.precono.org/blog/2026-12-30-precono-hardening-release/
 - 0.1.7 and 0.1.8 release notes: https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/
 - 0.1.10 platform update: https://www.precono.org/blog/2027-01-02-precono-0-1-9-and-0-1-10/
+- 0.3.0 runtime alignment: https://www.precono.org/blog/2027-01-02-precono-runtimes-align-with-engine-0-3-0/
 - Playground: https://www.precono.org/playground/
 - Schema reference: https://www.precono.org/schema/
 - Specification: https://www.precono.org/docs/

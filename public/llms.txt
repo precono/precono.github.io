@@ -41,6 +41,7 @@ Base URL: https://www.precono.org
 - [Precono 0.1.7 and 0.1.8 release notes](https://www.precono.org/blog/2026-12-31-precono-0-1-7-and-0-1-8/): `precono init`/`doctor`, shell completions, Homebrew/Scoop packages, multi-architecture images and verified releases.
 - [Precono 0.1.10 platform update](https://www.precono.org/blog/2027-01-02-precono-0-1-9-and-0-1-10/): Linux musl and Windows ARM64 binaries, Ruby 4.1 platform gems and runtime alignment with core 0.1.9.
 - Runtime versions: `MAJOR.MINOR.PATCH` is `engine_major.engine_minor.runtime_patch`; engine 0.3 runtimes are aligned at `0.3.0` (Rust, Ruby, Python, TypeScript, Go).
+- [Precono runtimes align with engine 0.3.0](https://www.precono.org/blog/2027-01-02-precono-runtimes-align-with-engine-0-3-0/): the version scheme, what changed in the 0.3.0 releases, upgrade commands and runtime limits.
 - [Playground](https://www.precono.org/playground/): validate, canonicalize, migrate and fix documents in the browser.
 - [Specification (PS 0001)](https://www.precono.org/docs/): normative contract.
 - [MCP diagnostics convention (PS 0003)](https://www.precono.org/docs/documents/mcp-diagnostics-convention.html): returning Precono diagnostics in MCP tool results.
