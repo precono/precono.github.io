@@ -41,7 +41,7 @@ describe("0.1.6 hardening release documentation", () => {
       "--http-retries",
       "--http-header",
       "precono-mcp --http",
-      "precono/precono-rs@v0.1.8",
+      "precono/precono-rs@v0.1.10",
       "max-classification: internal",
       "custom",
     ]) {

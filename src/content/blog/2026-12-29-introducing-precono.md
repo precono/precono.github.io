@@ -1,6 +1,6 @@
 ---
 title: "Introducing Precono: one herald for every message"
-description: "Precono is the shared core data model for harmonized diagnostics and logging channels in multi-library toolchains — one schema, per-library profiles, and frozen, Ractor-safe runtimes in Rust, Ruby, Python and TypeScript."
+description: "Precono is one schema and shared data model for diagnostics and logging channels, with profiles and runtimes in Rust, Ruby, Python and TypeScript."
 date: 2026-12-29
 authors:
   - Precono contributors
@@ -367,7 +367,9 @@ profiles and registry, versioning, Ractor safety, and the export adapters.
 ## Status and limits
 
 We would rather be plain about where Precono 0.1.0 is than pretend it is
-finished.
+finished. The first release has clear limitations: the schema covers
+diagnostics, logging channels and collections, and the export adapters stay
+outside the core.
 
 - **Schema 0.1.0** is the first published version of the contract. The
   versioning policy is additive within the 0.x line: new optional attributes,
